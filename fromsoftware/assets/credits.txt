@@ -1,0 +1,55 @@
+FromSoftware 作品巡礼  /  非官方中文导览
+
+本展选用游戏宣传图与实机截图，图像、商标及作品版权归各权利方所有。环境音为独立合成。
+© FromSoftware, Inc.  /  © Bandai Namco Entertainment Inc.
+Bloodborne, Demon’s Souls © Sony Interactive Entertainment Inc.
+SEKIRO: SHADOWS DIE TWICE ©2019,2020 FromSoftware, Inc. All rights reserved. ACTIVISION is a trademark of Activision Publishing Inc.
+The Duskbloods ©2026 FromSoftware, Inc. All rights reserved.
+
+FromSoftware  https://www.fromsoftware.jp/ww/
+https://www.fromsoftware.jp/jp/static/img/top/pc/logo/corp.svg
+
+elden0   https://www.fromsoftware.jp/jp/static/img/top/pc/eldenring/background_c.jpg
+elden1   https://www.eldenring.jp/resources/images/movieandimages/screenshot/4k/01.jpg
+elden2   https://www.eldenring.jp/resources/images/movieandimages/screenshot/21.jpg
+elden3   https://www.eldenring.jp/resources/images/movieandimages/screenshot/42.jpg
+ds30   https://p325k7wa.twic.pics/high/dark-souls/dark-souls-3/00-page-setup/ds3_game-thumbnail.jpg
+ds31   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_5efd318b85a3917d1c6e717f4cb813b47547cd6f.1920x1080.jpg?t=1748630784
+ds32   https://p325k7wa.twic.pics/high/dark-souls/dark-souls-3/02-screenshots/1-new-screens/In%20game%20(7).jpg
+ds33   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_27397db724cfd5648655c1056ff5d184147a4c50.1920x1080.jpg?t=1748630784
+blood0   https://www.fromsoftware.jp/jp/static/img/top/pc/bloodborne/detail.jpg
+blood1   https://gmedia.playstation.com/is/image/SIEPDC/bloodborne-screen-08-ps4-jp-09apr21?$1600px$
+blood2   https://gmedia.playstation.com/is/image/SIEPDC/bloodborne-screen-04-ps4-jp-09apr21?$1600px$
+blood3   https://gmedia.playstation.com/is/image/SIEPDC/bloodborne-screen-21-ps4-eu-10nov14?$1600px$
+sekiro0   https://www.fromsoftware.jp/jp/static/img/top/pc/sekiro/detail.jpg
+sekiro1   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_1e6f5540866a5564d65df915c22fe1e57e336a6f.1920x1080.jpg?t=1762888662
+sekiro2   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_0f7b0f8ed9ffc49aba26f9328caa9a1d59ad60f0.1920x1080.jpg?t=1762888662
+sekiro3   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/ss_15f0e9982621aed44900215ad283811af0779b1d.1920x1080.jpg?t=1762888662
+ac60   https://www.armoredcore.net/resources/images/_vi_firesofrubicon/top/pc/firstview2.png
+ac61   https://www.armoredcore.net/resources/images/_vi_firesofrubicon/gallery/pc/screenshot/4k/01.png
+ac62   https://www.armoredcore.net/resources/images/_vi_firesofrubicon/gallery/pc/screenshot/4k/02.png
+ac63   https://www.armoredcore.net/resources/images/_vi_firesofrubicon/gallery/pc/screenshot/4k/10.png
+night0   https://nightreign.eldenring.jp/resources/images/top/pc/fv/background.jpg
+night1   https://nightreign.eldenring.jp/resources/images/gallery/pc/screenshot/002.jpg
+night2   https://nightreign.eldenring.jp/resources/images/gallery/pc/screenshot/001.jpg
+night3   https://nightreign.eldenring.jp/resources/images/gallery/pc/screenshot/004.jpg
+ds10   https://www.fromsoftware.jp/jp/static/img/top/pc/darksouls/detail_1.jpg
+ds11   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211420/ss_3f449f939324f6de99b4f1a2cd0339c0788554ca.1920x1080.jpg?t=1721682669
+ds12   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211420/ss_7e76bf1c16414829b38ef141602757e012458ec7.1920x1080.jpg?t=1721682669
+ds13   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211420/ss_e3935ede00d64b875f3af060a0eab2d9786732a8.1920x1080.jpg?t=1721682669
+ds20   https://p325k7wa.twic.pics/high/dark-souls/dark-souls-2/00-page-setup/ds2_game-thumbnail.jpg
+ds21   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_dc4a74963960f38c0af6ecb5160d305d821fd178.1920x1080.jpg?t=1726158600
+ds22   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_821ac8a59caa024e75c49087947efbd71a82b237.1920x1080.jpg?t=1726158600
+ds23   https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/236430/ss_811a32f3abdf906cce50e204e849880e71583740.1920x1080.jpg?t=1726158600
+demon0   https://cdn.mos.cms.futurecdn.net/NxdcoTznBq3Sdnoo3r4Nbh.jpg
+demon1   https://www.gematsu.com/wp-content/uploads/2009/08/zp-157581_Demons-Souls_2009_07-23-09_06.jpg
+demon2   https://www.gematsu.com/wp-content/uploads/2009/08/zp-157582_Demons-Souls_2009_07-23-09_02.jpg
+demon3   https://www.gematsu.com/wp-content/uploads/2009/08/zp-157586_Demons-Souls_2009_07-23-09_10.jpg
+dusk0   https://www.theduskbloods.jp/resources/images/top/fv/pc/background2.png
+dusk1   https://www.theduskbloods.jp/resources/images/images/pc/expansion/003.png
+dusk2   https://www.theduskbloods.jp/resources/images/images/pc/expansion/024.png
+dusk3   https://www.theduskbloods.jp/resources/images/images/pc/expansion/008.png
+vigil0   https://www.armoredcore.net/resources/images/top/pc/firstview.jpg
+vigil1   https://www.armoredcore.net/resources/images/top/pc/about_background.jpg
+vigil2   https://www.armoredcore.net/resources/images/top/pc/about_battle.jpg
+vigil3   https://www.armoredcore.net/resources/images/top/pc/about_garage.jpg

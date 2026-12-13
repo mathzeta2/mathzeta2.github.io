@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070c0e">
+<meta name="description" content="穿行于交界地、雅南和苇名。以中文导览、发行年表与全屏画廊，探索 FromSoftware 的代表作品。非官方互动展厅。">
+<title>FromSoftware 作品巡礼 · zeta2的博客</title>
+<link rel="canonical" href="https://mathzeta2.github.io/fromsoftware/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="zeta2的博客">
+<meta property="og:title" content="FromSoftware 作品巡礼">
+<meta property="og:description" content="在 11 部游戏与 44 幅画面之间，重访交界地、雅南与苇名。非官方中文互动展厅。">
+<meta property="og:image" content="https://mathzeta2.github.io/fromsoftware/assets/elden0.webp">
+<meta property="og:url" content="https://mathzeta2.github.io/fromsoftware/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="assets/elden0.webp" fetchpriority="high">
+<link rel="preload" href="assets/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/song.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  <symbol id="i-small" viewBox="0 0 24 24"><path d="M9 3v6H3M21 9h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.5v15L20 12Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 28 28"><path d="M2 6q6-2 12 2 6-4 12-2v16q-6-2-12 2-6-4-12-2ZM14 8v16M5 4q5-1 9 2 4-3 9-2"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 32 32"><g stroke-width="1.2"><circle cx="16" cy="16" r="11"/><path d="m16 1 3 12 12 3-12 3-3 12-3-12-12-3 12-3Z"/><path d="m16 1-3 12 3 3Zm15 15-12-3-3 3ZM16 31l3-12-3-3ZM1 16l12 3 3-3Z" fill="currentColor" stroke="none"/><path d="m6 6 5 5m10 0 5-5M6 26l5-5m10 0 5 5"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4.5-1L13 5.5a4 4 0 0 1 5.5 0 4 4 0 0 1 0 5.5L16 13.5m-2.5 2.5L11 18.5a4 4 0 0 1-5.5 0 4 4 0 0 1 0-5.5L8 10.5"/></symbol>
+ </defs>
+</svg>
+<div id="ambient" aria-hidden="true">
+ <div id="scenes"></div><div class="veil"></div><canvas id="dust"></canvas>
+</div>
+<header id="header">
+ <button id="logo" aria-label="FromSoftware 作品巡礼首页"><img src="assets/mark.svg" width="220" height="20" alt="FromSoftware"></button>
+ <nav aria-label="主要导航">
+  <button data-page="tour" aria-current="page">作品巡礼</button>
+  <button data-page="years">发行年表</button>
+  <button data-page="gallery">视觉画廊</button>
+  <a href="/" class="to-blog" aria-label="返回 zeta2 的博客">返回博客</a>
+ </nav>
+ <div class="tools">
+  <button id="audio" aria-pressed="false" aria-label="环境音" title="开启环境音">
+   <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>环境音</span>
+  </button>
+  <span class="vline"></span>
+  <button id="full" aria-label="进入全屏" title="进入全屏"><svg class="icon"><use href="#i-full"/></svg></button>
+ </div>
+</header>
+<main id="tour" aria-label="作品巡礼">
+ <section id="stage" aria-roledescription="轮播" aria-label="精选作品">
+  <div class="feature">
+   <div id="copy" aria-live="polite" aria-atomic="true"></div>
+   <div class="actions">
+    <button id="explore" class="primary"><svg class="icon"><use href="#i-compass"/></svg>探索作品</button>
+    <a id="trailer" class="trailer" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 新标签页观看官方预告"><span><svg class="icon"><use href="#i-play"/></svg></span>观看预告</a>
+   </div>
+  </div>
+ </section>
+ <footer id="shelf">
+  <div class="readout">
+   <div class="counter"><strong id="current">01</strong><span class="track"><span id="progress"></span></span><span id="total">11</span></div>
+   <div class="controls"><button class="circle" id="prev" aria-label="上一部作品" title="上一部作品"><svg class="icon"><use href="#i-prev"/></svg></button><button class="circle" id="next" aria-label="下一部作品" title="下一部作品"><svg class="icon"><use href="#i-next"/></svg></button></div>
+  </div>
+  <div id="strip" role="group" aria-label="选择作品"></div>
+ </footer>
+</main>
+<main class="page" id="years" aria-label="发行年表" hidden></main>
+<main class="page" id="gallery" aria-label="视觉画廊" hidden></main>
+<dialog id="detail" aria-label="作品档案"></dialog>
+<dialog id="viewer" aria-label="全屏画廊">
+ <div id="screen">
+  <div id="bigArt"></div>
+  <div class="viewer-top">
+   <button class="circle" id="auto" title="自动放映" aria-label="自动放映" aria-pressed="false"><svg class="icon"><use href="#i-play"/></svg></button>
+   <button class="circle" id="clean" title="隐藏界面，轻触画面恢复" aria-label="隐藏界面"><svg class="icon"><use href="#i-eye"/></svg></button>
+   <button class="circle close" id="exit" title="关闭" aria-label="关闭画面"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <button class="circle" id="backArt" aria-label="上一张"><svg class="icon"><use href="#i-prev"/></svg></button>
+  <button class="circle" id="forwardArt" aria-label="下一张"><svg class="icon"><use href="#i-next"/></svg></button>
+  <div class="viewer-foot"><div aria-live="polite" id="caption"></div><div id="imageCount"></div></div>
+ </div>
+</dialog>
+<div id="feedback" role="status" hidden></div>
+</body>
+</html>
