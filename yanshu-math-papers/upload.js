@@ -70,7 +70,7 @@
     try {
       const catalog = await Promise.race([
         readCatalog(url, check.signal),
-        new Promise(resolve => { timer = setTimeout(resolve, 1500, null); }),
+        new Promise(resolve => { timer = setTimeout(resolve, 4500, null); }),
       ]);
       return matchingPaper(catalog, id, size);
     } catch {
@@ -94,7 +94,20 @@
     return {retryable, message};
   }
 
-  function sendFile(url, data, id, size, signal, report, fallback) {
+  async function findSaved(id, size, signal) {
+    if (!id || signal.aborted) return null;
+    try {
+      return await Promise.any(endpoints.map(async url => {
+        const paper = await confirmUpload(url, id, size, signal);
+        if (!paper) throw new Error();
+        return {url, paper};
+      }));
+    } catch {
+      return null;
+    }
+  }
+
+  function sendFile(url, data, getId, size, signal, report, simplePost) {
     return new Promise(resolve => {
       const request = new XMLHttpRequest();
       let timer;
@@ -115,69 +128,83 @@
         finish({retryable: false, message: '已停止等待。'});
         request.abort();
       }
-      // Use an inactivity deadline so a slow but progressing upload can finish.
+      function timeout() {
+        const message = awaitingReceipt ? '已发送，未收到入库确认' :
+          simplePost ? '发送超时' : bytesSent ? '传输停滞' : '连接超时';
+        finish({retryable: true, message, noProgress: !bytesSent && !awaitingReceipt});
+        request.abort();
+      }
+      // Never cut off a progressing upload based on total elapsed time.
       function resetDeadline() {
         clearTimeout(timer);
-        const limit = awaitingReceipt ? 12000 : bytesSent ? 18000 : fallback ? 15000 : 10000;
-        timer = setTimeout(() => {
-          const message = awaitingReceipt ? '等待服务器确认超时，可重新上传同一文件。' : '上传长时间没有进展，请重试。';
-          finish({retryable: true, message});
-          request.abort();
-        }, limit);
+        const limit = awaitingReceipt ? 60000 : bytesSent ? 45000 : 25000;
+        timer = setTimeout(timeout, limit);
       }
       function waitForReceipt() {
         if (settled || awaitingReceipt) return;
         awaitingReceipt = true;
         resetDeadline();
-        report('等待入库确认');
-        scheduleConfirmation();
+        report('已发送，等待入库');
+        scheduleConfirmation(2500);
       }
       function networkError() {
-        const message = navigator.onLine === false ? '网络已断开，恢复连接后可直接重试。' : '暂时连不上上传服务，请稍后重试。';
-        finish({retryable: true, message});
+        const message = awaitingReceipt ? '发送后连接中断' :
+          bytesSent ? '传输中断' : '连接失败';
+        finish({retryable: true, message, noProgress: !bytesSent && !awaitingReceipt});
       }
-
-      if (signal.aborted) { cancel(); return; }
-      signal.addEventListener('abort', cancel, {once: true});
       function progress(event) {
         if (settled || awaitingReceipt || event.loaded <= bytesSent) return;
         bytesSent = event.loaded;
         if (event.lengthComputable && event.total > 0) {
           if (event.loaded >= event.total) { waitForReceipt(); return; }
           report('已发送 ' + Math.floor(event.loaded * 100 / event.total) + '%');
+        } else {
+          report('已发送 ' + Math.ceil(bytesSent / 1024) + ' KB');
         }
         resetDeadline();
       }
-      // Upload listeners force a CORS preflight. Keep small cross-origin
-      // FormData posts simple and retain byte progress for larger files.
-      const trackProgress = size >= 1024 * 1024 || new URL(url).origin === window.location.origin;
-      if (trackProgress) {
-        report('正在连接');
-        request.upload.onprogress = progress;
-        request.upload.onload = waitForReceipt;
-      } else {
-        report('发送文件');
-        scheduleConfirmation();
-      }
-      function scheduleConfirmation() {
-        if (!id) return;
+      function scheduleConfirmation(delay) {
         checkTimer = setTimeout(async () => {
-          const paper = await confirmUpload(url, id, size, signal);
-          if (paper && !settled) {
-            finish({result: {paper}});
+          if (settled) return;
+          const saved = await findSaved(getId(), size, signal);
+          if (settled) return;
+          if (saved) {
+            finish({result: {paper: saved.paper}, url: saved.url});
             request.abort();
+          } else {
+            scheduleConfirmation(Math.min(delay * 2, 20000));
           }
-        }, 2500);
+        }, delay);
       }
-      request.onload = () => finish(receipt(request.status, request.response));
-      request.onerror = networkError;
-      request.onabort = networkError;
-      request.ontimeout = networkError;
+
+      if (signal.aborted) { cancel(); return; }
+      signal.addEventListener('abort', cancel, {once: true});
+      request.onload = () => {
+        const reply = receipt(request.status, request.response);
+        if (reply.retryable) reply.message = request.status >= 400 ?
+          '服务返回 HTTP ' + request.status : '未收到有效回执';
+        finish(reply);
+      };
+      request.onerror = request.onabort = networkError;
+      request.ontimeout = timeout;
       try {
+        if (!simplePost) {
+          request.upload.onprogress = progress;
+          request.upload.onload = waitForReceipt;
+        }
         request.open('POST', url);
         request.responseType = 'json';
-        request.timeout = trackProgress ? 180000 : fallback ? 15000 : 10000;
-        resetDeadline();
+        if (simplePost) {
+          // Only skip the CORS preflight if the first connection never started.
+          // No upload events here, so allow at least 90s and scale with size.
+          request.timeout = Math.max(90000, Math.ceil(size / 32768) * 1000);
+          timer = setTimeout(timeout, request.timeout);
+          report('兼容模式发送中');
+          scheduleConfirmation(5000);
+        } else {
+          report('正在连接');
+          resetDeadline();
+        }
         request.send(data);
       } catch {
         networkError();
@@ -314,6 +341,7 @@
     let catalog = null;
     let fileId = null;
     let retryUrl = null;
+    let needsCheck = false;
     // Warm both connections during form entry without blocking submission.
     probeRoutes(probeController).then(result => {
       catalog = result;
@@ -349,6 +377,7 @@
       fileId = null;
       updateDuplicate();
       retryUrl = null;
+      needsCheck = false;
       if (file) fingerprint(file).then(id => {
         if (file !== candidate) return;
         fileId = id;
@@ -467,30 +496,37 @@
         const existing = matchingPaper(catalog, fileId, file.size);
         if (existing) return complete(catalog.url, existing, true);
         minimize();
+        if (needsCheck && fileId) {
+          display('核对上次上传');
+          const previous = await findSaved(fileId, file.size, signal);
+          if (signal.aborted) return;
+          if (previous) return complete(previous.url, previous.paper, true);
+        }
+        needsCheck = true;
+        const failures = [];
+        let simplePost = false;
         const first = retryUrl || catalog?.url || preferredUrl() || endpoints[0];
         const routes = [first, ...endpoints.filter(url => url !== first)];
-        for (const [index, url] of routes.entries()) {
+        for (const url of routes) {
           if (signal.aborted) return;
           line = (url === papersUrl ? '线路一' : '线路二') + ' · ';
           retryUrl = endpoints.find(other => other !== url);
-          const reply = await sendFile(url, data, fileId, file.size, signal, display, index > 0);
+          const reply = await sendFile(url, data, () => fileId, file.size, signal, display, simplePost);
           if (signal.aborted) return;
-          if (reply.result) return complete(url, reply.result.paper, reply.result.duplicate);
+          if (reply.result) return complete(reply.url || url, reply.result.paper, reply.result.duplicate);
           if (!reply.retryable) {
             retryUrl = null;
             throw new Error(reply.message);
           }
           if (navigator.onLine === false) throw new Error('网络已断开，请联网后重试。');
+          failures.push(line + reply.message);
+          simplePost = Boolean(reply.noProgress);
           display('核对是否已入库');
-          const checkUrl = routes[index + 1] || url;
-          const saved = await confirmUpload(checkUrl, fileId, file.size, signal);
+          const saved = await findSaved(fileId, file.size, signal);
           if (signal.aborted) return;
-          if (saved) return complete(checkUrl, saved, false);
-          if (index === routes.length - 1) {
-            throw new Error(routes.length === 1 ? reply.message :
-              '两条线路都未能确认上传。文件和表单已保留，请切换网络后重试。');
-          }
+          if (saved) return complete(saved.url, saved.paper, false);
         }
+        throw new Error(failures.join('。') + '。文件已保留，重试时会先查重。');
       } catch (problem) {
         if (current !== operation) return;
         current = null;
