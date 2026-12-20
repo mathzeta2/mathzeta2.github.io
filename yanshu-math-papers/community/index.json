@@ -1,6 +1,19 @@
 {
   "papers": [
     {
+      "id": "a3672476a9745c178d0b8c207ab2dbfdad281a72aa9a3349af38848eb4a05ff6",
+      "title": "中北大学高等代数",
+      "year": 2027,
+      "school": "中北大学",
+      "subject": "高等代数",
+      "courseCode": "",
+      "kind": "试题",
+      "sourceName": "社区上传",
+      "createdAt": "2026-12-20T14:33:37.730Z",
+      "size": 259186,
+      "downloadUrl": "/api/papers/a3672476a9745c178d0b8c207ab2dbfdad281a72aa9a3349af38848eb4a05ff6"
+    },
+    {
       "id": "6ee670e10684df7b442a55739785b5508080c58ecc175f6ef19a579a3285ad69",
       "title": "2025年北京邮电大学高等代数真题",
       "year": 2025,
