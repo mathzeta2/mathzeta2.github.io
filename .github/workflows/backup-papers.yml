@@ -1,0 +1,56 @@
+name: Back up Yanshu PDFs
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/backup-papers.yml'
+      - '.github/scripts/backup_papers.py'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: yanshu-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/scripts
+            yanshu-math-papers/community
+      - name: Fetch and verify new PDFs
+        id: sync
+        continue-on-error: true
+        run: python3 .github/scripts/backup_papers.py
+      - name: Commit verified files and publish with the existing Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir=yanshu-math-papers/community
+          git add -- "$dir/index.json" "$dir"/*.pdf
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m '同步研数集新增真题和站内下载目录'
+            git push origin HEAD:master
+          elif [[ "$(git log -1 --format=%s)" != '同步研数集新增真题和站内下载目录' ]]; then
+            exit 0
+          elif curl -fsS --max-time 20 "https://mathzeta2.github.io/$dir/index.json?build=$(git rev-parse HEAD)" | cmp -s - "$dir/index.json"; then
+            exit 0
+          fi
+          # Commits made with GITHUB_TOKEN do not trigger branch-based Pages.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Report any skipped files for retry
+        if: steps.sync.outcome == 'failure'
+        run: exit 1
