@@ -1,0 +1,4 @@
+.detailActions:has(.pdfTransfer) { flex-wrap: wrap; }
+.pdfTransfer {display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; min-width:0;}
+.pdfTransfer > a:not(.primary) {color:#00685e; text-decoration:underline; text-underline-offset:3px; font-size:14px;}
+.pdfTransfer .pdfMessage {color:#45655c; font-size:14px;}
