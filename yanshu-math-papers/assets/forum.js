@@ -59,7 +59,7 @@ function readJSON(url, signal) {
         if (!done && response.ok && alternate && preferXHR === firstXHR) preferXHR = xhr;
         finish(resolve, {response, data});
       } catch {
-        if (++failed === 2) finish(reject, Error('讨论区连接失败，请切换 Wi-Fi 或蜂窝网络后重试。'));
+        if (++failed === 2) finish(reject, Error('无法连接讨论服务，暂时无法读取最新内容。'));
         else start();
       }
     }
@@ -92,7 +92,7 @@ async function testSubmission(url, signal) {
       }
       return '发帖检测返回 HTTP ' + response.status + '，未确认提交线路。';
     } catch {
-      if (compatibility !== first) return '发帖请求未收到响应，请切换 Wi-Fi 或蜂窝网络后重试。';
+      if (compatibility !== first) return '发帖请求未收到响应，当前无法确认发帖连接。';
     } finally {
       clearTimeout(timer);
       signal.removeEventListener('abort', cancel);
@@ -135,7 +135,7 @@ export async function forumRequest(url, signal, payload) {
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => {
         reject(Error(payload ? '12 秒内未收到发表确认。内容已保留，请先查看讨论区，避免重复发表。' :
-          '讨论区加载超时，请重新加载。'));
+          '讨论区加载超时。当前设备未收到讨论服务的响应。'));
         cancel();
       }, payload ? 12000 : 8000);
     });
@@ -203,23 +203,37 @@ export function useComposer(React, url, topic, onPublished) {
   const [match, setMatch] = useState(null);
   const [probe, refresh] = useState(0);
   const [testing, setTesting] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
+  const [readFailed, setReadFailed] = useState(false);
+  useEffect(() => setCopyStatus(''), [title, content]);
+  async function copyDraft() {
+    try {
+      await navigator.clipboard.writeText([title, content].filter(Boolean).join('\n\n'));
+      setCopyStatus('草稿已复制，可粘贴到电脑上继续编辑。');
+    } catch {
+      setCopyStatus('未能复制，请长按输入框中的文字复制。');
+    }
+  }
   const manual = useRef(false);
 
   useEffect(() => {
     if (!topic) return;
     const check = new AbortController();
-    const update = () => refresh(n => n + 1);
-    window.addEventListener('online', update);
-    window.addEventListener('offline', update);
     const full = manual.current;
     manual.current = false;
     setTesting(full);
     setConnection(full ? '正在检测读取和发帖请求…' : '正在读取话题…');
     const read = forumRequest(url, check.signal).then(data => {
       if (!Array.isArray(data.topics)) throw Error();
-      if (!check.signal.aborted) setMatch(findTopic(data.topics, attempt.current));
+      if (!check.signal.aborted) {
+        setReadFailed(false);
+        setMatch(findTopic(data.topics, attempt.current));
+      }
       return '话题读取正常。';
-    }).catch(() => '话题读取失败。');
+    }).catch(() => {
+      if (!check.signal.aborted) setReadFailed(true);
+      return '无法连接讨论服务，草稿可复制到其他设备。';
+    });
     const write = full ? testSubmission(url, check.signal) : '';
     Promise.all([read, write]).then(([reading, writing]) => {
       if (check.signal.aborted) return;
@@ -228,8 +242,6 @@ export function useComposer(React, url, topic, onPublished) {
     });
     return () => {
       check.abort();
-      window.removeEventListener('online', update);
-      window.removeEventListener('offline', update);
     };
   }, [url, topic, probe]);
 
@@ -322,7 +334,7 @@ export function useComposer(React, url, topic, onPublished) {
   }
   return {title, setTitle, nickname, setNickname, content, setContent, status, error, setError,
     limit, count, titleCount, nameCount, valid, submit, connection,
-    testing,
+    testing, copyDraft, copyStatus, showCopy: (readFailed || error) && (title || content),
     recheck: () => {
       manual.current = true;
       refresh(n => n + 1);
@@ -357,16 +369,51 @@ export function useForumList(React, url, kind) {
   const page = useRef(null);
   const current = useRef(null);
   const lastSuccess = useRef(0);
-  const load = useCallback(async next => {
+  const retried = useRef(false);
+  const [seconds, setSeconds] = useState(0);
+  const stop = useCallback(() => {
+    const job = current.current;
+    if (!job) return;
+    current.current = null;
+    setLoading(false);
+    setError('已停止读取。');
+    retried.current = true;
+    job.abort();
+  }, []);
+  const load = useCallback(async (next, automatic = false) => {
     if (current.current) {
       if (next) return;
       current.current.abort();
     }
+    if (!automatic) retried.current = false;
     const job = new AbortController();
     current.current = job;
     page.current = next;
+    setSeconds(0);
     setLoading(true);
-    setError('');
+    if (!automatic) setError('');
+    // Keep the UI deadline independent of network callbacks, including
+    // pending reads restored from Safari's back/forward cache.
+    const started = Date.now();
+    const tick = () => {
+      if (current.current !== job) return;
+      const elapsed = Math.floor((Date.now() - started) / 1000);
+      if (elapsed < 8) return setSeconds(elapsed);
+      current.current = null;
+      lastSuccess.current = 0;
+      setLoading(false);
+      setError('讨论区加载超时。当前设备未收到讨论服务的响应。');
+      job.abort();
+    };
+    const timer = setInterval(tick, 1000);
+    window.addEventListener('pageshow', tick);
+    document.addEventListener('visibilitychange', tick);
+    const cleanup = () => {
+      clearInterval(timer);
+      window.removeEventListener('pageshow', tick);
+      document.removeEventListener('visibilitychange', tick);
+    };
+    job.signal.addEventListener('abort', cleanup, {once: true});
     try {
       const target = new URL(url);
       if (next) target.searchParams.set('cursor', next);
@@ -379,6 +426,8 @@ export function useForumList(React, url, kind) {
         for (const item of [...(next ? previous : []), ...incoming]) list.set(item.id, item);
         return [...list.values()];
       });
+      setError('');
+      retried.current = false;
       setCursor(data.nextCursor || null);
       setCached(false);
       lastSuccess.current = Date.now();
@@ -394,6 +443,7 @@ export function useForumList(React, url, kind) {
         setError(problem instanceof TypeError ? '讨论区连接失败，请重试。' : problem.message);
       }
     } finally {
+      cleanup();
       if (current.current === job) {
         current.current = null;
         setLoading(false);
@@ -407,12 +457,13 @@ export function useForumList(React, url, kind) {
       clearTimeout(timer);
       if (document.visibilityState === 'hidden') return;
       timer = setTimeout(() => {
-        if (current.current || !lastSuccess.current || (topics && !page.current &&
+        // Never reset an in-flight deadline. Repeated online/visibility
+        // events must not keep a failed read in an endless loading state.
+        if (current.current || retried.current) return;
+        if (!lastSuccess.current || (topics && !page.current &&
             Date.now() - lastSuccess.current > 60000)) {
-          const target = page.current;
-          current.current?.abort();
-          current.current = null;
-          load(target);
+          retried.current = true;
+          load(page.current, true);
         }
       }, 150);
     }
@@ -429,5 +480,5 @@ export function useForumList(React, url, kind) {
       window.removeEventListener('online', resume);
     };
   }, [load, topics]);
-  return {items, cursor, loading, error, cached, load, retry: () => load(page.current)};
+  return {items, cursor, loading, error, cached, seconds, stop, load, retry: () => load(page.current)};
 }

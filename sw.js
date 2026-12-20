@@ -40,6 +40,10 @@ async function respondRequest(request, options) {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  // Let the browser handle live discussion requests directly. Neither
+  // forum reads nor submissions belong in the blog's service worker cache.
+  if (url.origin === "https://yanshu-math-papers.mathzeta2.workers.dev" &&
+      (url.pathname === "/api/discussions" || url.pathname.startsWith("/api/discussions/"))) return;
   // Only refresh the math archive's entry HTML. A cache-first shell would
   // keep referencing old versions of the discussion and upload scripts.
   if (event.request.method === "GET" && url.origin === self.location.origin &&
