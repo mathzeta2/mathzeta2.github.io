@@ -40,6 +40,29 @@ async function respondRequest(request, options) {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  // Only refresh the math archive's entry HTML. A cache-first shell would
+  // keep referencing old versions of the discussion and upload scripts.
+  if (event.request.method === "GET" && url.origin === self.location.origin &&
+      (url.pathname === "/yanshu-math-papers/" || url.pathname === "/yanshu-math-papers/index.html") &&
+      !url.search) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request, { cache: "no-cache" });
+        if (response.ok) {
+          try {
+            const cache = await caches.open(VERSION);
+            await cache.put(event.request, response.clone());
+          } catch {} // Storage can be unavailable in private browsing.
+        }
+        return response;
+      } catch (error) {
+        const saved = await caches.match(event.request);
+        if (saved) return saved;
+        throw error;
+      }
+    })());
+    return;
+  }
   // 检查请求的域名是否在 CacheDomain 中
   if (cacheDomain.includes(url.hostname)) {
     event.respondWith(respondRequest(event.request));

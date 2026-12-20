@@ -1,19 +1,23 @@
 // The discussion API is only available on the primary Worker.
 let publishedTopic;
 
-// Only switch transports after a failed probe or an explicit retry.
-// Do not replay a real post automatically when its receipt is missing.
-let preferXHR = false;
-function postJSON(url, body, signal, compatibility) {
-  const headers = {'Content-Type': 'application/json'};
-  if (!compatibility) return fetch(url, {method: 'POST', headers, body, signal, cache: 'no-store'});
+// iPhone and iPad can suspend fetch when a tab is backgrounded. Start with
+// the native XHR timeout on those devices. Only reads may race transports.
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let preferXHR = ios;
+
+function requestJSON(url, body, signal, compatibility) {
+  const method = body === undefined ? 'GET' : 'POST';
+  const headers = body === undefined ? {} : {'Content-Type': 'application/json'};
+  if (signal.aborted) return Promise.reject(new TypeError('Cancelled'));
+  if (!compatibility) return fetch(url, {method, headers, body, signal, cache: 'no-store'});
   return new Promise((resolve, reject) => {
-    signal.throwIfAborted?.();
     const request = new XMLHttpRequest();
     const cancel = () => request.abort();
-    request.open('POST', url);
-    request.setRequestHeader('Content-Type', headers['Content-Type']);
-    request.timeout = 12000;
+    request.open(method, url);
+    if (body !== undefined) request.setRequestHeader('Content-Type', headers['Content-Type']);
+    request.timeout = body === undefined ? 7800 : 12000;
     request.onload = () => resolve({
       status: request.status,
       ok: request.status >= 200 && request.status < 300,
@@ -27,26 +31,68 @@ function postJSON(url, body, signal, compatibility) {
   });
 }
 
+// Use a second, cache-independent GET when a read stalls. A real POST is
+// always sent once and its original request ID survives a manual retry.
+function readJSON(url, signal) {
+  return new Promise((resolve, reject) => {
+    const firstXHR = preferXHR;
+    let started = 0, failed = 0, done = false;
+    const timer = setTimeout(start, 1600);
+    const cancel = () => finish(reject, new TypeError('Cancelled'));
+    function finish(settle, value) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      signal.removeEventListener('abort', cancel);
+      settle(value);
+    }
+    async function start() {
+      if (done || started >= 2) return;
+      const alternate = started++ > 0;
+      const xhr = alternate ? !firstXHR : firstXHR;
+      const target = new URL(url);
+      target.searchParams.set('fresh', String(Date.now()) + (alternate ? '-2' : ''));
+      try {
+        const response = await requestJSON(target.href, undefined, signal, xhr);
+        const data = await response.json().catch(() => null);
+        if (!response.status || (response.ok && !data)) throw new TypeError();
+        if (!done && response.ok && alternate && preferXHR === firstXHR) preferXHR = xhr;
+        finish(resolve, {response, data});
+      } catch {
+        if (++failed === 2) finish(reject, Error('讨论区连接失败，请切换 Wi-Fi 或蜂窝网络后重试。'));
+        else start();
+      }
+    }
+    if (signal.aborted) return cancel();
+    signal.addEventListener('abort', cancel, {once: true});
+    start();
+  });
+}
+
 async function testSubmission(url, signal) {
   // An empty object has no title, content, nickname or request ID. The API
   // must reject it. An expected validation response proves reachability only.
-  for (const compatibility of [false, true]) {
+  const first = preferXHR;
+  for (const compatibility of [first, !first]) {
     if (signal.aborted) return;
     const controller = new AbortController();
     const cancel = () => controller.abort();
     signal.addEventListener('abort', cancel, {once: true});
-    const timer = setTimeout(cancel, 6000);
+    let timer;
+    const deadline = new Promise((_, reject) => {
+      timer = setTimeout(() => { reject(new TypeError()); cancel(); }, 5500);
+    });
     try {
-      const response = await postJSON(url, '{}', controller.signal, compatibility);
+      const response = await Promise.race([requestJSON(url, '{}', controller.signal, compatibility), deadline]);
       if (response.status === 429) return '发帖请求过于频繁，请稍后重试。';
-      const data = await response.json().catch(() => null);
+      const data = await Promise.race([response.json().catch(() => null), deadline]);
       if (response.status === 400 && typeof data?.error === 'string') {
         preferXHR = compatibility;
         return compatibility ? '发帖请求可达，已切换兼容模式。' : '发帖请求可达。';
       }
       return '发帖检测返回 HTTP ' + response.status + '，未确认提交线路。';
     } catch {
-      if (compatibility) return '发帖请求未收到响应，请换网络或用系统浏览器打开。';
+      if (compatibility !== first) return '发帖请求未收到响应，请切换 Wi-Fi 或蜂窝网络后重试。';
     } finally {
       clearTimeout(timer);
       signal.removeEventListener('abort', cancel);
@@ -60,7 +106,6 @@ export async function forumRequest(url, signal, payload) {
     publishedTopic = null;
     if (Date.now() < saved.until) return {topic: saved.topic};
   }
-  if (navigator.onLine === false) throw Error('网络已断开，请联网后重试。');
 
   // Only the component owns the outer signal. Aborting it on a timeout
   // would prevent the form from unlocking in its finally block.
@@ -70,13 +115,13 @@ export async function forumRequest(url, signal, payload) {
   signal.addEventListener('abort', cancel, {once: true});
   let timer;
   async function send() {
-    const target = new URL(url);
-    // The blog service worker caches GETs without query strings.
-    if (!payload && !target.search) target.searchParams.set('fresh', String(Date.now()));
-    const response = await (payload
-      ? postJSON(target.href, JSON.stringify(payload), controller.signal, preferXHR)
-      : fetch(target.href, {signal: controller.signal, cache: 'no-store'}));
-    const data = await response.json().catch(() => null);
+    let response, data;
+    if (payload) {
+      response = await requestJSON(url, JSON.stringify(payload), controller.signal, preferXHR);
+      data = await response.json().catch(() => null);
+    } else {
+      ({response, data} = await readJSON(url, controller.signal));
+    }
     if (!response.ok) {
       const seconds = Number(response.headers.get('Retry-After'));
       if (response.status === 429 && seconds > 0) throw Error('请等待 ' + seconds + ' 秒后再发表。');
@@ -107,6 +152,7 @@ export async function forumRequest(url, signal, payload) {
     return result;
   } finally {
     clearTimeout(timer);
+    cancel();
     signal.removeEventListener('abort', cancel);
   }
 }
@@ -174,11 +220,11 @@ export function useComposer(React, url, topic, onPublished) {
       if (!check.signal.aborted) setMatch(findTopic(data.topics, attempt.current));
       return '话题读取正常。';
     }).catch(() => '话题读取失败。');
-    const write = full && navigator.onLine !== false ? testSubmission(url, check.signal) : '';
+    const write = full ? testSubmission(url, check.signal) : '';
     Promise.all([read, write]).then(([reading, writing]) => {
       if (check.signal.aborted) return;
       setTesting(false);
-      setConnection(navigator.onLine === false ? '设备已离线，联网后再发表。' : reading + writing);
+      setConnection(reading + writing);
     });
     return () => {
       check.abort();
@@ -191,7 +237,7 @@ export function useComposer(React, url, topic, onPublished) {
     const job = pending.current;
     if (!job) return;
     pending.current = null;
-    preferXHR = true;
+    preferXHR = !job.usedXHR;
     job.abort();
     setStatus('');
     setError(message);
@@ -222,6 +268,7 @@ export function useComposer(React, url, topic, onPublished) {
     event.preventDefault();
     if (!valid || pending.current) return;
     const operation = new AbortController();
+    operation.usedXHR = preferXHR;
     pending.current = operation;
     setError('');
     setStatus('正在发表…');
@@ -248,7 +295,7 @@ export function useComposer(React, url, topic, onPublished) {
       if (attempt.current?.body !== body || !attempt.current.id) {
         attempt.current = {body, id: requestId()};
       }
-      attempt.current.sentAt ||= Date.now();
+      if (!attempt.current.sentAt) attempt.current.sentAt = Date.now();
       saveDraft();
       const result = await forumRequest(url, operation.signal, {...fields, clientRequestId: attempt.current.id});
       if (operation.signal.aborted) return;
@@ -261,7 +308,7 @@ export function useComposer(React, url, topic, onPublished) {
       onPublished(item);
     } catch (problem) {
       if (operation.signal.aborted) return;
-      if (problem instanceof TypeError || problem.message.includes('未收到发表确认')) preferXHR = true;
+      if (problem instanceof TypeError || problem.message?.includes('未收到发表确认')) preferXHR = !operation.usedXHR;
       setError(problem instanceof TypeError ?
         '未收到发帖服务的响应，内容已保留。请先核对发表结果。' : problem.message);
       if (topic) refresh(n => n + 1);
@@ -282,4 +329,105 @@ export function useComposer(React, url, topic, onPublished) {
     },
     stopWaiting: () => stop('已停止等待，服务器仍可能已收到内容。请核对后再试。'),
     match: match && title.trim() === match.title && content.trim() === match.content ? match : null};
+}
+
+// Only the last public list is cached, on this device. Never use the cache
+// for submission checks, pagination, or evidence of successful publication.
+function savedTopics(url) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('yanshu:topics:' + url));
+    if (saved?.time > Date.now() - 86400000 && Array.isArray(saved.items)) {
+      return saved.items.filter(item => typeof item?.id === 'string' &&
+        typeof item.title === 'string' && typeof item.content === 'string' &&
+        typeof item.nickname === 'string' && Number.isFinite(Date.parse(item.createdAt)) &&
+        Number.isInteger(item.replyCount));
+    }
+  } catch {} // Storage may be unavailable in private browsing.
+  return [];
+}
+
+export function useForumList(React, url, kind) {
+  const {useState, useRef, useCallback, useEffect} = React;
+  const topics = kind === 'topics';
+  const [items, setItems] = useState(() => topics ? savedTopics(url) : []);
+  const [cached, setCached] = useState(items.length > 0);
+  const [cursor, setCursor] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const page = useRef(null);
+  const current = useRef(null);
+  const lastSuccess = useRef(0);
+  const load = useCallback(async next => {
+    if (current.current) {
+      if (next) return;
+      current.current.abort();
+    }
+    const job = new AbortController();
+    current.current = job;
+    page.current = next;
+    setLoading(true);
+    setError('');
+    try {
+      const target = new URL(url);
+      if (next) target.searchParams.set('cursor', next);
+      const data = await forumRequest(target.href, job.signal);
+      if (job.signal.aborted) return;
+      const incoming = data[kind];
+      if (!Array.isArray(incoming)) throw Error('未收到完整的讨论区数据，请重试。');
+      setItems(previous => {
+        const list = new Map();
+        for (const item of [...(next ? previous : []), ...incoming]) list.set(item.id, item);
+        return [...list.values()];
+      });
+      setCursor(data.nextCursor || null);
+      setCached(false);
+      lastSuccess.current = Date.now();
+      if (topics && !next) {
+        try {
+          localStorage.setItem('yanshu:topics:' + url,
+            JSON.stringify({time: Date.now(), items: incoming.slice(0, 20)}));
+        } catch {}
+      }
+    } catch (problem) {
+      if (!job.signal.aborted) {
+        lastSuccess.current = 0;
+        setError(problem instanceof TypeError ? '讨论区连接失败，请重试。' : problem.message);
+      }
+    } finally {
+      if (current.current === job) {
+        current.current = null;
+        setLoading(false);
+      }
+    }
+  }, [url, kind, topics]);
+  useEffect(() => {
+    load(null);
+    let timer;
+    function resume() {
+      clearTimeout(timer);
+      if (document.visibilityState === 'hidden') return;
+      timer = setTimeout(() => {
+        if (current.current || !lastSuccess.current || (topics && !page.current &&
+            Date.now() - lastSuccess.current > 60000)) {
+          const target = page.current;
+          current.current?.abort();
+          current.current = null;
+          load(target);
+        }
+      }, 150);
+    }
+    const restore = event => { if (event.persisted) resume(); };
+    window.addEventListener('online', resume);
+    window.addEventListener('pageshow', restore);
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      clearTimeout(timer);
+      current.current?.abort();
+      current.current = null;
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', restore);
+      window.removeEventListener('online', resume);
+    };
+  }, [load, topics]);
+  return {items, cursor, loading, error, cached, load, retry: () => load(page.current)};
 }
