@@ -1,0 +1,69 @@
+{
+  "papers": [
+    {
+      "id": "6ee670e10684df7b442a55739785b5508080c58ecc175f6ef19a579a3285ad69",
+      "title": "2025年北京邮电大学高等代数真题",
+      "year": 2025,
+      "school": "北京邮电大学",
+      "subject": "高等代数",
+      "courseCode": "816",
+      "kind": "试题",
+      "sourceName": "研友提供",
+      "createdAt": "2026-12-20T11:17:16.462Z",
+      "size": 364177,
+      "downloadUrl": "/api/papers/6ee670e10684df7b442a55739785b5508080c58ecc175f6ef19a579a3285ad69"
+    },
+    {
+      "id": "0f9d5a26101a5cd65d01c3a77e2ef6ce57015cabf9381a475558301983e635c4",
+      "title": "2025年北京邮电大学数学分析真题",
+      "year": 2025,
+      "school": "北京邮电大学",
+      "subject": "数学分析",
+      "courseCode": "601",
+      "kind": "试题",
+      "sourceName": "研友提供",
+      "createdAt": "2026-12-20T11:17:14.563Z",
+      "size": 385200,
+      "downloadUrl": "/api/papers/0f9d5a26101a5cd65d01c3a77e2ef6ce57015cabf9381a475558301983e635c4"
+    },
+    {
+      "id": "2cbca645d3c9697ab053393041d857cea0a0d6d6b5ff4c34b1ec1c552c4c684a",
+      "title": "中国科学技术大学数学分析",
+      "year": 2027,
+      "school": "中国科学技术大学",
+      "subject": "数学分析",
+      "courseCode": "",
+      "kind": "试题",
+      "sourceName": "社区上传",
+      "createdAt": "2026-12-20T10:50:28.732Z",
+      "size": 324127,
+      "downloadUrl": "/api/papers/2cbca645d3c9697ab053393041d857cea0a0d6d6b5ff4c34b1ec1c552c4c684a"
+    },
+    {
+      "id": "cea0b3ed9f044e2af10dd9cbb5ee4cc4ccc9006373a81ac1709dcaa8f5f18a72",
+      "title": "中北大学数学分析",
+      "year": 2027,
+      "school": "中北大学",
+      "subject": "数学分析",
+      "courseCode": "",
+      "kind": "试题",
+      "sourceName": "社区上传",
+      "createdAt": "2026-12-20T10:45:51.122Z",
+      "size": 157621,
+      "downloadUrl": "/api/papers/cea0b3ed9f044e2af10dd9cbb5ee4cc4ccc9006373a81ac1709dcaa8f5f18a72"
+    },
+    {
+      "id": "46975873c74553eda05a7eba4aa03926a0409242ede9f5db0b1d419853dc55d4",
+      "title": "首都师范大学高等代数",
+      "year": 2027,
+      "school": "首都师范大学",
+      "subject": "高等代数",
+      "courseCode": "",
+      "kind": "试题",
+      "sourceName": "zeta2",
+      "createdAt": "2026-12-20T10:41:57.783Z",
+      "size": 563566,
+      "downloadUrl": "/api/papers/46975873c74553eda05a7eba4aa03926a0409242ede9f5db0b1d419853dc55d4"
+    }
+  ]
+}
