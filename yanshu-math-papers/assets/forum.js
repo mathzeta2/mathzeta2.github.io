@@ -19,7 +19,7 @@ export async function forumRequest(url, signal, payload) {
   async function send() {
     const target = new URL(url);
     // The blog service worker caches GETs without query strings.
-    if (!payload && !target.search) target.searchParams.set('fresh', '1');
+    if (!payload && !target.search) target.searchParams.set('fresh', String(Date.now()));
     const response = await fetch(target.href, {
       signal: controller.signal,
       cache: 'no-store',
@@ -72,6 +72,29 @@ function readDraft(key) {
   return {title: '', content: '', nickname: ''};
 }
 
+function requestId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
+// A matching public post is a hint, not proof of authorship. Keep the draft
+// and offer a link instead of silently resending or claiming success.
+function findTopic(topics, attempt) {
+  if (!attempt?.sentAt || !Array.isArray(topics)) return null;
+  return topics.find(item => {
+    if (!item?.id || !Number.isFinite(Date.parse(item.createdAt))) return false;
+    if (Date.parse(item.createdAt) < attempt.sentAt - 60000) return false;
+    return JSON.stringify({
+      nickname: item.nickname === '匿名研友' ? '' : (item.nickname || ''),
+      content: item.content, title: item.title,
+    }) === attempt.body;
+  });
+}
+
 export function useComposer(React, url, topic, onPublished) {
   const {useState, useRef, useEffect} = React;
   const key = 'yanshu:forum:draft:' + url;
@@ -83,6 +106,42 @@ export function useComposer(React, url, topic, onPublished) {
   const [error, setError] = useState('');
   const pending = useRef(null);
   const attempt = useRef(initial.attempt);
+  const [connection, setConnection] = useState('');
+  const [match, setMatch] = useState(null);
+  const [probe, refresh] = useState(0);
+
+  useEffect(() => {
+    if (!topic) return;
+    const check = new AbortController();
+    const update = () => refresh(n => n + 1);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    setConnection('正在检查讨论区连接…');
+    forumRequest(url, check.signal).then(data => {
+      if (check.signal.aborted) return;
+      if (!Array.isArray(data.topics)) throw Error();
+      setConnection('已连接讨论区');
+      setMatch(findTopic(data.topics, attempt.current));
+    }).catch(() => {
+      if (!check.signal.aborted) setConnection(navigator.onLine === false ?
+        '设备已离线，联网后再发表。' : '当前网络无法读取讨论区。可切换网络后重新检测。');
+    });
+    return () => {
+      check.abort();
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, [url, topic, probe]);
+
+  function stop(message) {
+    const job = pending.current;
+    if (!job) return;
+    pending.current = null;
+    job.abort();
+    setStatus('');
+    setError(message);
+    if (topic) refresh(n => n + 1);
+  }
 
   function saveDraft() {
     try {
@@ -111,15 +170,30 @@ export function useComposer(React, url, topic, onPublished) {
     pending.current = operation;
     setError('');
     setStatus('正在发表…');
-    const notice = setTimeout(() => setStatus('等待服务器确认…'), 2500);
-    operation.signal.addEventListener('abort', () => clearTimeout(notice), {once: true});
+    const started = Date.now();
+    function updateTime() {
+      if (pending.current !== operation) return;
+      const seconds = Math.floor((Date.now() - started) / 1000);
+      if (seconds >= 12) stop('12 秒内未收到发表确认，内容已保留。请核对后再试。');
+      else if (seconds) setStatus('等待确认 · ' + seconds + ' 秒');
+    }
+    const timer = setInterval(updateTime, 1000);
+    window.addEventListener('pageshow', updateTime);
+    document.addEventListener('visibilitychange', updateTime);
+    function cleanup() {
+      clearInterval(timer);
+      window.removeEventListener('pageshow', updateTime);
+      document.removeEventListener('visibilitychange', updateTime);
+    }
+    operation.signal.addEventListener('abort', cleanup, {once: true});
     try {
       const fields = {nickname: nickname.trim(), content: content.trim()};
       if (topic) fields.title = title.trim();
       const body = JSON.stringify(fields);
       if (attempt.current?.body !== body || !attempt.current.id) {
-        attempt.current = {body, id: crypto.randomUUID()};
+        attempt.current = {body, id: requestId()};
       }
+      attempt.current.sentAt ||= Date.now();
       saveDraft();
       const result = await forumRequest(url, operation.signal, {...fields, clientRequestId: attempt.current.id});
       if (operation.signal.aborted) return;
@@ -131,14 +205,21 @@ export function useComposer(React, url, topic, onPublished) {
       setContent('');
       onPublished(item);
     } catch (problem) {
-      if (!operation.signal.aborted) setError(problem instanceof TypeError ?
-        '无法连接讨论区，内容已保留。请检查网络后重试。' : problem.message);
+      if (operation.signal.aborted) return;
+      setError(problem instanceof TypeError ?
+        '未收到发帖服务的响应，内容已保留。请先核对发表结果。' : problem.message);
+      if (topic) refresh(n => n + 1);
     } finally {
-      clearTimeout(notice);
-      pending.current = null;
-      if (!operation.signal.aborted) setStatus('');
+      cleanup();
+      if (pending.current === operation) {
+        pending.current = null;
+        if (!operation.signal.aborted) setStatus('');
+      }
     }
   }
   return {title, setTitle, nickname, setNickname, content, setContent, status, error, setError,
-    limit, count, titleCount, nameCount, valid, submit};
+    limit, count, titleCount, nameCount, valid, submit, connection,
+    recheck: () => refresh(n => n + 1),
+    stopWaiting: () => stop('已停止等待，服务器仍可能已收到内容。请核对后再试。'),
+    match: match && title.trim() === match.title && content.trim() === match.content ? match : null};
 }
