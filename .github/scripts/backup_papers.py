@@ -95,10 +95,12 @@ def sync(directory=DIRECTORY):
         except (KeyError, TypeError, ValueError, RuntimeError) as error:
             print(f"Skipped paper ({type(error).__name__})", file=sys.stderr)
             failed += 1
-    if added:
-        papers = sorted(records.values(), key=lambda item: item["createdAt"], reverse=True)
+    papers = sorted(records.values(), key=lambda item: item["createdAt"], reverse=True)
+    # Keep the frequently polled index small and deterministic.
+    body = json.dumps({"papers": papers}, ensure_ascii=False, separators=(",", ":")) + "\n"
+    if body != index.read_text(encoding="utf-8"):
         temp = index.with_suffix(".part")
-        temp.write_text(json.dumps({"papers": papers}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temp.write_text(body, encoding="utf-8")
         temp.replace(index)
     print(f"Mirrored {added}, total {len(records)}, skipped {failed}")
     return failed

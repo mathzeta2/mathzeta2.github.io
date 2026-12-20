@@ -258,13 +258,14 @@
           <div class="mau-field mau-wide">
             <span id="mau-file-label" class="mau-label">真题文件</span>
             <input name="file" type="file" accept="application/pdf,.pdf" hidden>
-            <button type="button" class="mau-drop" aria-labelledby="mau-file-label mau-file-name" aria-describedby="mau-file-hint">
+            <button type="button" class="mau-drop" aria-labelledby="mau-file-label mau-file-name" aria-describedby="mau-file-hint mau-public">
               <span class="mau-upload-icon">${uploadIcon}</span>
               <span class="mau-drop-info">
                 <strong id="mau-file-name">点击选择或拖入 PDF</strong>
                 <small id="mau-file-hint">单个文件，最大 15 MB</small>
               </span>
             </button>
+            <small id="mau-public">文件和填写的信息将公开，并自动备份到 GitHub 公开仓库。请先去除个人隐私信息。</small>
           </div>
           <label class="mau-field mau-wide"><span>真题标题</span>
             <input name="title" required maxlength="100" placeholder="如：北京大学数学分析考研真题">
