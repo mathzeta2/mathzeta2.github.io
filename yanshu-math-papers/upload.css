@@ -75,3 +75,19 @@
 }
 
 #ma-upload .mau-offline {margin:0; padding:10px 12px; border-radius:6px; background:#f5efdf; color:#705421; font-size:.92rem;}
+
+#ma-transfers {
+  position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:20;
+  display:grid; gap:8px; width:min(330px, calc(100vw - 32px)); max-height:40dvh;
+  overflow:auto; border-radius:12px; box-shadow:0 8px 36px #17342c26;
+}
+#ma-transfers button {
+  display:grid; gap:4px; width:100%; min-width:0; padding:14px 18px; text-align:left;
+  border:1px solid #c4dad1; border-left:4px solid #00685e; background:#fffefa;
+  border-radius:12px; color:#193c35; cursor:pointer; font:14px/1.5 system-ui,sans-serif;
+}
+#ma-transfers button:hover {background:#f3faf6;}
+#ma-transfers strong {overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#ma-transfers small {color:#51665d; font-size:12px;}
+#ma-transfers .failed {border-left-color:#a54032;}
+#ma-transfers .failed span {color:#9a382c;}

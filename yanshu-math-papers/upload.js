@@ -66,13 +66,18 @@
     const check = new AbortController();
     const cancel = () => check.abort();
     signal.addEventListener('abort', cancel, {once: true});
-    const timer = setTimeout(cancel, 1800);
+    let timer;
     try {
-      return matchingPaper(await readCatalog(url, check.signal), id, size);
+      const catalog = await Promise.race([
+        readCatalog(url, check.signal),
+        new Promise(resolve => { timer = setTimeout(resolve, 1500, null); }),
+      ]);
+      return matchingPaper(catalog, id, size);
     } catch {
       return null;
     } finally {
       clearTimeout(timer);
+      cancel();
       signal.removeEventListener('abort', cancel);
     }
   }
@@ -89,7 +94,7 @@
     return {retryable, message};
   }
 
-  function sendFile(url, data, id, size, signal, report) {
+  function sendFile(url, data, id, size, signal, report, fallback) {
     return new Promise(resolve => {
       const request = new XMLHttpRequest();
       let timer;
@@ -110,19 +115,21 @@
         finish({retryable: false, message: '已停止等待。'});
         request.abort();
       }
+      // Use an inactivity deadline so a slow but progressing upload can finish.
       function resetDeadline() {
         clearTimeout(timer);
+        const limit = awaitingReceipt ? 12000 : bytesSent ? 18000 : fallback ? 15000 : 10000;
         timer = setTimeout(() => {
           const message = awaitingReceipt ? '等待服务器确认超时，可重新上传同一文件。' : '上传长时间没有进展，请重试。';
           finish({retryable: true, message});
           request.abort();
-        }, awaitingReceipt ? 60000 : trackProgress && !bytesSent && endpoints.length > 1 ? 12000 : 35000);
+        }, limit);
       }
       function waitForReceipt() {
         if (settled || awaitingReceipt) return;
         awaitingReceipt = true;
         resetDeadline();
-        report('已发送，等待服务器确认…');
+        report('等待入库确认');
         scheduleConfirmation();
       }
       function networkError() {
@@ -145,10 +152,11 @@
       // FormData posts simple and retain byte progress for larger files.
       const trackProgress = size >= 1024 * 1024 || new URL(url).origin === window.location.origin;
       if (trackProgress) {
+        report('正在连接');
         request.upload.onprogress = progress;
         request.upload.onload = waitForReceipt;
       } else {
-        report('正在发送文件…');
+        report('发送文件');
         scheduleConfirmation();
       }
       function scheduleConfirmation() {
@@ -159,20 +167,49 @@
             finish({result: {paper}});
             request.abort();
           }
-        }, 6000);
+        }, 2500);
       }
       request.onload = () => finish(receipt(request.status, request.response));
       request.onerror = networkError;
       request.onabort = networkError;
+      request.ontimeout = networkError;
       try {
         request.open('POST', url);
         request.responseType = 'json';
+        request.timeout = trackProgress ? 180000 : fallback ? 15000 : 10000;
         resetDeadline();
         request.send(data);
       } catch {
         networkError();
       }
     });
+  }
+
+  // Keep pending requests on this page. Never start a POST on file selection.
+  function warnOnLeave(event) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+
+  function addTask(task) {
+    let tray = document.getElementById('ma-transfers');
+    if (!tray) {
+      tray = document.createElement('aside');
+      tray.id = 'ma-transfers';
+      tray.setAttribute('aria-label', '上传任务');
+      document.body.append(tray);
+      window.addEventListener('beforeunload', warnOnLeave);
+    }
+    tray.append(task);
+  }
+
+  function removeTask(task) {
+    const tray = task.parentElement;
+    task.remove();
+    if (tray && !tray.childElementCount) {
+      tray.remove();
+      window.removeEventListener('beforeunload', warnOnLeave);
+    }
   }
 
   window.openPaperUpload = function (defaults = {}) {
@@ -254,15 +291,47 @@
     let current = null;
     let dragDepth = 0;
     const probeController = new AbortController();
+    const task = document.createElement('button');
+    task.type = 'button';
+    task.innerHTML = '<strong></strong><span role="status"></span><small>请保持页面打开 · 查看详情</small>';
+    const taskName = task.querySelector('strong');
+    const taskStatus = task.querySelector('span');
+    const taskHelp = task.querySelector('small');
+    function minimize() {
+      taskName.textContent = form.elements.namedItem('title').value.trim() || file.name;
+      taskHelp.textContent = '请保持页面打开 · 查看详情';
+      task.classList.remove('failed');
+      addTask(task);
+      dialog.close();
+      dialog.remove();
+    }
+    task.addEventListener('click', () => {
+      if (document.getElementById(namespace)) return;
+      removeTask(task);
+      document.body.append(dialog);
+      dialog.showModal();
+    });
     let catalog = null;
     let fileId = null;
+    let retryUrl = null;
     // Warm both connections during form entry without blocking submission.
-    probeRoutes(probeController).then(result => { catalog = result; });
+    probeRoutes(probeController).then(result => {
+      catalog = result;
+      updateDuplicate();
+    });
+
+    function updateDuplicate() {
+      if (current) return;
+      const existing = matchingPaper(catalog, fileId, file?.size);
+      form.noValidate = Boolean(existing);
+      submit.textContent = existing ? '查看已收录真题' : '上传真题';
+      if (existing) hint.textContent = '已收录 · ' + existing.title + '，无需再次上传';
+    }
 
     const showError = (message = '') => {
       error.textContent = message;
       error.hidden = !message;
-      if (message) error.scrollIntoView({ block: 'nearest' });
+      if (message && dialog.open) error.scrollIntoView({ block: 'nearest' });
     };
 
     function selectFile(files) {
@@ -275,7 +344,16 @@
       else if (candidate.size > maximumSize) message = '文件大小不能超过 15 MB。';
       else if (!/\.pdf$/i.test(candidate.name) && candidate.type !== 'application/pdf') message = '请选择 PDF 格式的文件。';
       file = message ? null : candidate;
-      fileId = file && fingerprint(file).catch(() => null);
+      // A cloud-backed file may take a long time to read. Never block sending
+      // on this optional check, or reuse a result for a previous selection.
+      fileId = null;
+      updateDuplicate();
+      retryUrl = null;
+      if (file) fingerprint(file).then(id => {
+        if (file !== candidate) return;
+        fileId = id;
+        updateDuplicate();
+      }).catch(() => {});
       picker.value = '';
       name.textContent = file ? file.name : '点击选择或拖入 PDF';
       hint.textContent = file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB · 点击更换文件` : '单个文件，最大 15 MB';
@@ -309,30 +387,35 @@
       selectFile(event.dataTransfer.files);
     });
     dialog.querySelectorAll('[data-dismiss]').forEach(button => {
-      button.addEventListener('click', () => { if (current) stopWaiting(); else dialog.close(); });
+      button.addEventListener('click', () => {
+        if (!current) dialog.close();
+        else if (button === cancelButton) stopWaiting();
+        else minimize();
+      });
     });
     dialog.addEventListener('cancel', event => {
-      if (current) { event.preventDefault(); stopWaiting(); }
+      if (current) { event.preventDefault(); minimize(); }
     });
     dialog.addEventListener('close', () => {
-      current?.abort();
+      if (!dialog.isConnected || dialog.open) return;
       probeController.abort();
       dialog.remove();
-    }, {once: true});
+    });
 
     function stopWaiting() {
       current.abort();
       current = null;
       setPending(false);
+      updateDuplicate();
       transfer.textContent = '已停止等待，文件和表单已保留。';
       submit.focus({preventScroll: true});
     }
 
     function setPending(state) {
       form.setAttribute('aria-busy', String(state));
-      for (const control of form.elements) control.disabled = state && control !== cancelButton;
+      for (const control of form.elements) control.disabled = state && !control.hasAttribute('data-dismiss');
       cancelButton.textContent = state ? '停止等待' : '取消';
-      submit.textContent = state ? '正在上传…' : '上传真题';
+      submit.textContent = state ? '准备中' : '上传真题';
     }
 
     form.addEventListener('submit', async event => {
@@ -344,50 +427,89 @@
         showError('请先选择要上传的 PDF。');
         return;
       }
-      const data = new FormData(form);
-      data.set('file', file, file.name);
       const operation = new AbortController();
-      current = operation;
-      setPending(true);
-      showError();
-      transfer.textContent = '';
-      const id = await fileId;
-      if (operation.signal.aborted) return;
-      const first = catalog?.url || preferredUrl();
-      const existing = matchingPaper(catalog, id, file.size);
+      const {signal} = operation;
+      const started = Date.now();
+      let stage = '准备文件';
+      let line = '';
+      let clock;
+      function display(message) {
+        if (current !== operation) return;
+        if (message) stage = message;
+        transfer.textContent = line + stage;
+        const elapsed = Math.floor((Date.now() - started) / 1000) + ' 秒';
+        submit.textContent = elapsed;
+        taskStatus.textContent = '上传中 · ' + line + stage + ' · ' + elapsed;
+      }
       function complete(url, paper, duplicate) {
         current = null;
         operation.abort();
         window.yanshuPreferredPapersUrl = url;
-        dialog.close();
-        window.dispatchEvent(new CustomEvent('paper-uploaded', {detail: paper}));
+        const background = Boolean(task.parentElement);
+        removeTask(task);
+        probeController.abort();
+        if (dialog.open) dialog.close();
+        const uploaded = new CustomEvent('paper-uploaded', {detail: paper});
+        uploaded.background = background;
+        window.dispatchEvent(uploaded);
         window.notifyUser?.(duplicate ? '这份真题已收录，可在真题库中查看。' : '真题上传成功，已加入真题库。');
       }
-      if (existing) return complete(first, existing, true);
-      const routes = first ? [first, ...endpoints.filter(url => url !== first)] : endpoints;
-      for (const [index, url] of routes.entries()) {
-        if (operation.signal.aborted) return;
-        if (index) transfer.textContent = '正在尝试备用线路…';
-        const reply = await sendFile(url, data, id, file.size, operation.signal, message => {
-          if (current === operation && transfer.textContent !== message) transfer.textContent = message;
-        });
-        if (operation.signal.aborted) return;
-        if (reply.result) return complete(url, reply.result.paper, reply.result.duplicate);
-        if (reply.retryable && index + 1 < routes.length) {
-          transfer.textContent = '正在核对收录状态…';
-          const alternate = routes[index + 1];
-          const saved = await confirmUpload(alternate, id, file.size, operation.signal);
-          if (operation.signal.aborted) return;
-          if (saved) return complete(alternate, saved, false);
-          continue;
+      current = operation;
+      try {
+        const data = new FormData(form);
+        data.set('file', file, file.name);
+        setPending(true);
+        showError();
+        display();
+        clock = setInterval(display, 1000);
+        signal.addEventListener('abort', () => clearInterval(clock), {once: true});
+        if (navigator.onLine === false) throw new Error('网络已断开，请联网后重试。');
+        const existing = matchingPaper(catalog, fileId, file.size);
+        if (existing) return complete(catalog.url, existing, true);
+        minimize();
+        const first = retryUrl || catalog?.url || preferredUrl() || endpoints[0];
+        const routes = [first, ...endpoints.filter(url => url !== first)];
+        for (const [index, url] of routes.entries()) {
+          if (signal.aborted) return;
+          line = (url === papersUrl ? '线路一' : '线路二') + ' · ';
+          retryUrl = endpoints.find(other => other !== url);
+          const reply = await sendFile(url, data, fileId, file.size, signal, display, index > 0);
+          if (signal.aborted) return;
+          if (reply.result) return complete(url, reply.result.paper, reply.result.duplicate);
+          if (!reply.retryable) {
+            retryUrl = null;
+            throw new Error(reply.message);
+          }
+          if (navigator.onLine === false) throw new Error('网络已断开，请联网后重试。');
+          display('核对是否已入库');
+          const checkUrl = routes[index + 1] || url;
+          const saved = await confirmUpload(checkUrl, fileId, file.size, signal);
+          if (signal.aborted) return;
+          if (saved) return complete(checkUrl, saved, false);
+          if (index === routes.length - 1) {
+            throw new Error(routes.length === 1 ? reply.message :
+              '两条线路都未能确认上传。文件和表单已保留，请切换网络后重试。');
+          }
         }
+      } catch (problem) {
+        if (current !== operation) return;
         current = null;
+        operation.abort();
         setPending(false);
         transfer.textContent = '';
-        showError(reply.message);
+        const message = problem instanceof Error && problem.name === 'Error' ? problem.message :
+          '无法发送文件，请重新选择本地 PDF 后重试。';
+        showError(message);
         submit.textContent = '重新上传';
-        submit.focus({preventScroll: true});
-        return;
+        if (task.parentElement) {
+          task.classList.add('failed');
+          taskStatus.textContent = message;
+          taskHelp.textContent = '点此查看并重试';
+        } else {
+          submit.focus({preventScroll: true});
+        }
+      } finally {
+        clearInterval(clock);
       }
     });
     dialog.showModal();
