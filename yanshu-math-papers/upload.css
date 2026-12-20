@@ -51,7 +51,9 @@
 #ma-upload .mau-drop-info strong {font-size:.96rem; font-weight:600; overflow-wrap:anywhere;}
 #ma-upload .mau-error {font-size:.88rem; color:#9a382c; background:#fff2ed; margin:0; padding:8px 12px; border-radius:5px;}
 #ma-upload [hidden] {display:none !important;}
-#ma-upload .mau-footer {justify-content:flex-end; gap:10px; border-top:1px solid #e0e5dd;}
+#ma-upload .mau-footer {justify-content:flex-end; gap:10px; flex-wrap:wrap; border-top:1px solid #e0e5dd;}
+#ma-upload .mau-transfer {margin-right:auto; font-size:.85rem; color:#45655c;}
+#ma-upload .mau-transfer:empty {display:none;}
 #ma-upload .mau-secondary,#ma-upload .mau-submit {
   margin:0; border:1px solid #c7d2c9; border-radius:7px; min-height:40px; padding:8px 19px;
   font-size:.9rem; font-weight:600; background:transparent; color:#365449;
@@ -65,6 +67,7 @@
   #ma-upload .mau-form {max-height:calc(100dvh - 18px);}
   #ma-upload .mau-body {padding:16px; gap:12px;}
   #ma-upload .mau-header,#ma-upload .mau-footer {padding:12px 16px;}
+  #ma-upload .mau-transfer {flex-basis:100%;}
   #ma-upload .mau-field input:not([hidden]),#ma-upload .mau-field select {font-size:1rem; padding-left:9px;}
 }
 @media(max-width:360px) {

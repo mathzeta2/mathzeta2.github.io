@@ -18,7 +18,104 @@
 
   const origin = getFileServiceOrigin(window.YANSHU_API_ORIGIN);
   const papersUrl = origin ? new URL('/api/papers', origin).href : null;
+  const alternateOrigin = window.YANSHU_API_FALLBACK_ORIGIN && getFileServiceOrigin(window.YANSHU_API_FALLBACK_ORIGIN);
+  const alternateUrl = alternateOrigin ? new URL('/api/papers', alternateOrigin).href : null;
+  const endpoints = [...new Set([papersUrl, alternateUrl].filter(Boolean))];
   window.yanshuPapersUrl = papersUrl;
+
+  function preferredUrl() {
+    return endpoints.includes(window.yanshuPreferredPapersUrl) ? window.yanshuPreferredPapersUrl : null;
+  }
+
+  function probeRoutes(controller) {
+    if (endpoints.length < 2 || preferredUrl()) return Promise.resolve(null);
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const checks = endpoints.map(async url => {
+      const response = await fetch(url, {cache: 'no-store', signal: controller.signal});
+      if (!response.ok || !Array.isArray((await response.json()).papers)) throw new Error();
+      return url;
+    });
+    return Promise.any(checks).catch(() => null).finally(() => {
+      clearTimeout(timer);
+      controller.abort();
+    });
+  }
+
+  function receipt(status, result) {
+    const ok = status >= 200 && status < 300;
+    if (ok && /^[a-f0-9]{64}$/.test(result?.paper?.id)) return {result};
+    const retryable = ok || status === 0 || status === 408 || status >= 500;
+    const message = typeof result?.error === 'string' ? result.error : (
+      status === 413 ? '文件过大，请选择不超过 15 MB 的 PDF。' :
+      status === 429 ? '提交过于频繁，请稍后重试。' :
+      '上传服务未能确认收录，请稍后重试。'
+    );
+    return {retryable, message};
+  }
+
+  function sendFile(url, data, signal, report) {
+    return new Promise(resolve => {
+      const request = new XMLHttpRequest();
+      let timer;
+      let bytesSent = 0;
+      let awaitingReceipt = false;
+      let settled = false;
+
+      function finish(reply) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+        resolve(reply);
+      }
+      function cancel() {
+        finish({retryable: false, message: '已停止等待。'});
+        request.abort();
+      }
+      function resetDeadline() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const message = awaitingReceipt ? '等待服务器确认超时，可重新上传同一文件。' : '上传长时间没有进展，请重试。';
+          finish({retryable: true, message});
+          request.abort();
+        }, awaitingReceipt ? 60000 : 35000);
+      }
+      function waitForReceipt() {
+        if (settled || awaitingReceipt) return;
+        awaitingReceipt = true;
+        resetDeadline();
+        report('已发送，等待服务器确认…');
+      }
+      function networkError() {
+        const message = navigator.onLine === false ? '网络已断开，恢复连接后可直接重试。' : '暂时连不上上传服务，请稍后重试。';
+        finish({retryable: true, message});
+      }
+
+      if (signal.aborted) { cancel(); return; }
+      signal.addEventListener('abort', cancel, {once: true});
+      request.upload.onprogress = event => {
+        if (settled || awaitingReceipt || event.loaded <= bytesSent) return;
+        bytesSent = event.loaded;
+        if (event.lengthComputable && event.total > 0) {
+          if (event.loaded >= event.total) { waitForReceipt(); return; }
+          report('已发送 ' + Math.floor(event.loaded * 100 / event.total) + '%');
+        }
+        resetDeadline();
+      };
+      request.upload.onload = waitForReceipt;
+      request.onload = () => finish(receipt(request.status, request.response));
+      request.onerror = networkError;
+      request.onabort = networkError;
+      try {
+        request.open('POST', url);
+        request.responseType = 'json';
+        resetDeadline();
+        request.send(data);
+      } catch {
+        networkError();
+      }
+    });
+  }
 
   window.openPaperUpload = function (defaults = {}) {
     if (document.getElementById(namespace)) return;
@@ -35,7 +132,7 @@
           </button>
         </header>
         <div class="mau-body">
-          ${papersUrl ? '' : '<p class="mau-offline mau-wide" role="status">文件服务尚未连接，暂不能上传。</p>'}
+          ${endpoints.length ? '' : '<p class="mau-offline mau-wide" role="status">文件服务尚未连接，暂不能上传。</p>'}
           <div class="mau-field mau-wide">
             <span id="mau-file-label" class="mau-label">真题文件</span>
             <input name="file" type="file" accept="application/pdf,.pdf" hidden>
@@ -72,6 +169,7 @@
           <p class="mau-error mau-wide" role="alert" hidden></p>
         </div>
         <footer class="mau-footer">
+          <span class="mau-transfer" role="status"></span>
           <button type="button" class="mau-secondary" data-dismiss>取消</button>
           <button type="submit" class="mau-submit">上传真题</button>
         </footer>
@@ -87,14 +185,18 @@
     const hint = form.querySelector('#mau-file-hint');
     const error = form.querySelector('.mau-error');
     const submit = form.querySelector('.mau-submit');
-    if (!papersUrl) {
+    const transfer = form.querySelector('.mau-transfer');
+    const cancelButton = form.querySelector('.mau-secondary');
+    if (!endpoints.length) {
       for (const control of form.elements) {
         if (!control.hasAttribute('data-dismiss')) control.disabled = true;
       }
     }
     let file = null;
-    let pending = false;
+    let current = null;
     let dragDepth = 0;
+    const probeController = new AbortController();
+    const routeProbe = probeRoutes(probeController);
 
     const showError = (message = '') => {
       error.textContent = message;
@@ -103,7 +205,7 @@
     };
 
     function selectFile(files) {
-      if (!papersUrl || pending) return;
+      if (!endpoints.length || current) return;
       const candidate = files[0];
       if (!candidate) return;
       let message = '';
@@ -117,6 +219,7 @@
       hint.textContent = file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB · 点击更换文件` : '单个文件，最大 15 MB';
       dropZone.classList.toggle('mau-has-file', Boolean(file));
       dropZone.setAttribute('aria-invalid', String(Boolean(message)));
+      transfer.textContent = '';
       showError(message);
     }
 
@@ -124,14 +227,14 @@
     picker.addEventListener('change', () => selectFile(picker.files));
     dropZone.addEventListener('dragenter', event => {
       event.preventDefault();
-      if (papersUrl && !pending) {
+      if (endpoints.length && !current) {
         dragDepth += 1;
         dropZone.classList.add('mau-over');
       }
     });
     dropZone.addEventListener('dragover', event => {
       event.preventDefault();
-      event.dataTransfer.dropEffect = papersUrl && !pending ? 'copy' : 'none';
+      event.dataTransfer.dropEffect = endpoints.length && !current ? 'copy' : 'none';
     });
     dropZone.addEventListener('dragleave', () => {
       dragDepth = Math.max(dragDepth - 1, 0);
@@ -144,21 +247,35 @@
       selectFile(event.dataTransfer.files);
     });
     dialog.querySelectorAll('[data-dismiss]').forEach(button => {
-      button.addEventListener('click', () => { if (!pending) dialog.close(); });
+      button.addEventListener('click', () => { if (current) stopWaiting(); else dialog.close(); });
     });
-    dialog.addEventListener('cancel', event => { if (pending) event.preventDefault(); });
-    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    dialog.addEventListener('cancel', event => {
+      if (current) { event.preventDefault(); stopWaiting(); }
+    });
+    dialog.addEventListener('close', () => {
+      current?.abort();
+      probeController.abort();
+      dialog.remove();
+    }, {once: true});
+
+    function stopWaiting() {
+      current.abort();
+      current = null;
+      setPending(false);
+      transfer.textContent = '已停止等待，文件和表单已保留。';
+      submit.focus({preventScroll: true});
+    }
 
     function setPending(state) {
-      pending = state;
       form.setAttribute('aria-busy', String(state));
-      for (const control of form.elements) control.disabled = state;
+      for (const control of form.elements) control.disabled = state && control !== cancelButton;
+      cancelButton.textContent = state ? '停止等待' : '取消';
       submit.textContent = state ? '正在上传…' : '上传真题';
     }
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!papersUrl || pending) return;
+      if (!endpoints.length || current) return;
       if (!file) {
         dropZone.focus();
         dropZone.setAttribute('aria-invalid', 'true');
@@ -167,19 +284,40 @@
       }
       const data = new FormData(form);
       data.set('file', file, file.name);
+      const operation = new AbortController();
+      current = operation;
       setPending(true);
       showError();
-      try {
-        const response = await fetch(papersUrl, { method: 'POST', body: data });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.paper) throw new Error(result.error || '上传未完成，请稍后重试。');
-        dialog.close();
-        window.dispatchEvent(new CustomEvent('paper-uploaded', { detail: result.paper }));
-        window.notifyUser?.(result.duplicate ? '这份真题已收录，可在真题库中查看。' : '真题上传成功，已加入真题库。');
-      } catch (problem) {
+      transfer.textContent = '';
+      let first = preferredUrl();
+      if (!first && endpoints.length > 1) {
+        first = await Promise.race([routeProbe, new Promise(resolve => setTimeout(resolve, 1200, null))]);
+        first = preferredUrl() || first;
+      }
+      const routes = first ? [first, ...endpoints.filter(url => url !== first)] : endpoints;
+      for (const [index, url] of routes.entries()) {
+        if (operation.signal.aborted) return;
+        if (index) transfer.textContent = '正在尝试备用线路…';
+        const reply = await sendFile(url, data, operation.signal, message => {
+          if (current === operation && transfer.textContent !== message) transfer.textContent = message;
+        });
+        if (operation.signal.aborted) return;
+        if (reply.result) {
+          current = null;
+          window.yanshuPreferredPapersUrl = url;
+          dialog.close();
+          window.dispatchEvent(new CustomEvent('paper-uploaded', {detail: reply.result.paper}));
+          window.notifyUser?.(reply.result.duplicate ? '这份真题已收录，可在真题库中查看。' : '真题上传成功，已加入真题库。');
+          return;
+        }
+        if (reply.retryable && index + 1 < routes.length) continue;
+        current = null;
         setPending(false);
-        showError(problem instanceof TypeError ? '网络连接失败，请检查网络后重试。' : problem.message);
-        submit.focus({ preventScroll: true });
+        transfer.textContent = '';
+        showError(reply.message);
+        submit.textContent = '重新上传';
+        submit.focus({preventScroll: true});
+        return;
       }
     });
     dialog.showModal();
