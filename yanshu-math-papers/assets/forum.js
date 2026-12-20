@@ -1,6 +1,59 @@
 // The discussion API is only available on the primary Worker.
 let publishedTopic;
 
+// Only switch transports after a failed probe or an explicit retry.
+// Do not replay a real post automatically when its receipt is missing.
+let preferXHR = false;
+function postJSON(url, body, signal, compatibility) {
+  const headers = {'Content-Type': 'application/json'};
+  if (!compatibility) return fetch(url, {method: 'POST', headers, body, signal, cache: 'no-store'});
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted?.();
+    const request = new XMLHttpRequest();
+    const cancel = () => request.abort();
+    request.open('POST', url);
+    request.setRequestHeader('Content-Type', headers['Content-Type']);
+    request.timeout = 12000;
+    request.onload = () => resolve({
+      status: request.status,
+      ok: request.status >= 200 && request.status < 300,
+      headers: {get: name => request.getResponseHeader(name)},
+      json: async () => JSON.parse(request.responseText),
+    });
+    request.onerror = request.onabort = request.ontimeout = () => reject(new TypeError('Connection failed'));
+    request.onloadend = () => signal.removeEventListener('abort', cancel);
+    signal.addEventListener('abort', cancel, {once: true});
+    request.send(body);
+  });
+}
+
+async function testSubmission(url, signal) {
+  // An empty object has no title, content, nickname or request ID. The API
+  // must reject it. An expected validation response proves reachability only.
+  for (const compatibility of [false, true]) {
+    if (signal.aborted) return;
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    signal.addEventListener('abort', cancel, {once: true});
+    const timer = setTimeout(cancel, 6000);
+    try {
+      const response = await postJSON(url, '{}', controller.signal, compatibility);
+      if (response.status === 429) return '发帖请求过于频繁，请稍后重试。';
+      const data = await response.json().catch(() => null);
+      if (response.status === 400 && typeof data?.error === 'string') {
+        preferXHR = compatibility;
+        return compatibility ? '发帖请求可达，已切换兼容模式。' : '发帖请求可达。';
+      }
+      return '发帖检测返回 HTTP ' + response.status + '，未确认提交线路。';
+    } catch {
+      if (compatibility) return '发帖请求未收到响应，请换网络或用系统浏览器打开。';
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', cancel);
+    }
+  }
+}
+
 export async function forumRequest(url, signal, payload) {
   if (!payload && publishedTopic?.url === url) {
     const saved = publishedTopic;
@@ -20,15 +73,9 @@ export async function forumRequest(url, signal, payload) {
     const target = new URL(url);
     // The blog service worker caches GETs without query strings.
     if (!payload && !target.search) target.searchParams.set('fresh', String(Date.now()));
-    const response = await fetch(target.href, {
-      signal: controller.signal,
-      cache: 'no-store',
-      ...(payload ? {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload),
-      } : {}),
-    });
+    const response = await (payload
+      ? postJSON(target.href, JSON.stringify(payload), controller.signal, preferXHR)
+      : fetch(target.href, {signal: controller.signal, cache: 'no-store'}));
     const data = await response.json().catch(() => null);
     if (!response.ok) {
       const seconds = Number(response.headers.get('Retry-After'));
@@ -109,6 +156,8 @@ export function useComposer(React, url, topic, onPublished) {
   const [connection, setConnection] = useState('');
   const [match, setMatch] = useState(null);
   const [probe, refresh] = useState(0);
+  const [testing, setTesting] = useState(false);
+  const manual = useRef(false);
 
   useEffect(() => {
     if (!topic) return;
@@ -116,15 +165,20 @@ export function useComposer(React, url, topic, onPublished) {
     const update = () => refresh(n => n + 1);
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
-    setConnection('正在检查讨论区连接…');
-    forumRequest(url, check.signal).then(data => {
-      if (check.signal.aborted) return;
+    const full = manual.current;
+    manual.current = false;
+    setTesting(full);
+    setConnection(full ? '正在检测读取和发帖请求…' : '正在读取话题…');
+    const read = forumRequest(url, check.signal).then(data => {
       if (!Array.isArray(data.topics)) throw Error();
-      setConnection('已连接讨论区');
-      setMatch(findTopic(data.topics, attempt.current));
-    }).catch(() => {
-      if (!check.signal.aborted) setConnection(navigator.onLine === false ?
-        '设备已离线，联网后再发表。' : '当前网络无法读取讨论区。可切换网络后重新检测。');
+      if (!check.signal.aborted) setMatch(findTopic(data.topics, attempt.current));
+      return '话题读取正常。';
+    }).catch(() => '话题读取失败。');
+    const write = full && navigator.onLine !== false ? testSubmission(url, check.signal) : '';
+    Promise.all([read, write]).then(([reading, writing]) => {
+      if (check.signal.aborted) return;
+      setTesting(false);
+      setConnection(navigator.onLine === false ? '设备已离线，联网后再发表。' : reading + writing);
     });
     return () => {
       check.abort();
@@ -137,6 +191,7 @@ export function useComposer(React, url, topic, onPublished) {
     const job = pending.current;
     if (!job) return;
     pending.current = null;
+    preferXHR = true;
     job.abort();
     setStatus('');
     setError(message);
@@ -206,6 +261,7 @@ export function useComposer(React, url, topic, onPublished) {
       onPublished(item);
     } catch (problem) {
       if (operation.signal.aborted) return;
+      if (problem instanceof TypeError || problem.message.includes('未收到发表确认')) preferXHR = true;
       setError(problem instanceof TypeError ?
         '未收到发帖服务的响应，内容已保留。请先核对发表结果。' : problem.message);
       if (topic) refresh(n => n + 1);
@@ -219,7 +275,11 @@ export function useComposer(React, url, topic, onPublished) {
   }
   return {title, setTitle, nickname, setNickname, content, setContent, status, error, setError,
     limit, count, titleCount, nameCount, valid, submit, connection,
-    recheck: () => refresh(n => n + 1),
+    testing,
+    recheck: () => {
+      manual.current = true;
+      refresh(n => n + 1);
+    },
     stopWaiting: () => stop('已停止等待，服务器仍可能已收到内容。请核对后再试。'),
     match: match && title.trim() === match.title && content.trim() === match.content ? match : null};
 }
