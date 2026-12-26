@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#041635">
-<title>2027 新年快乐 · 秦淮灯火</title>
-<meta name="description" content="沿着秦淮河，收下一封来自南京的新年祝福。">
+<title>2027 新年快乐 · 南京 3D 漫游</title>
+<meta name="description" content="一封来自南京的新年祝福。360° 漫游仙林实景，俯瞰紫峰大厦与秦淮河。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='9' width='44' height='31' rx='5' fill='%23b52527'/%3E%3Cpath d='M4 11L24 27 44 11' stroke='%23fff1cc' stroke-width='3' fill='none'/%3E%3Ccircle cx='24' cy='26' r='5' fill='%23f4c470'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -275,6 +275,115 @@ h1{line-height:1}
  .spring .script{width:min(81vw,38dvh)}
 }
 
+#post:not(.travelling){cursor:default}
+#post #roam.glass{background:linear-gradient(135deg,#fff6df,#ecd0a1);border:1px solid #fff4c9;box-shadow:0 4px 20px #0003;color:#442a1c;letter-spacing:.06em;font-weight:600;gap:8px}
+#post #roam.glass:hover{background:#fff4df}
+#tour{position:absolute;inset:0;z-index:10;isolation:isolate;overflow:hidden;touch-action:none;color:#fffdf3;cursor:default;background:#17232a;--left:max(3vw,env(safe-area-inset-left),22px);--top:max(3.4dvh,env(safe-area-inset-top),20px);--bottom:max(env(safe-area-inset-bottom),6px);--rail:calc(var(--bottom) + min(6vh,56px))}
+#post.travelling> :is(header,.scene,.greeting,.foot),#post.travelling:after{display:none}
+#tour :is(canvas,#start,#poster,#pilot),#tour:before{position:absolute;width:100%;height:100%;inset:0}
+#tour canvas{cursor:grab;touch-action:none}
+#tour.grabbing canvas{cursor:grabbing}
+#tour:before{content:"";background:linear-gradient(#1c232f75,transparent 23% 73%,#0f161f8f);pointer-events:none;z-index:1}
+#start{pointer-events:auto;z-index:2;display:grid;place-items:center;background:#15273b;overflow:hidden}
+#poster{background-size:cover;background-position:center;filter:blur(10px) brightness(.58);scale:1.1}
+.loading-info{position:relative;text-shadow:0 2px 10px #131212b0;text-align:center;display:grid;justify-items:center}
+.rosette{font:14px Georgia,serif;color:#ffe7b8;letter-spacing:.35em}
+.loading-info h2{font:500 clamp(24px,4.1vh,34px) var(--serif);letter-spacing:.14em;margin:.59em auto}
+.progress{width:100%;background:#ffffff40;height:2px;border-radius:4px;margin:8px 0 15px}
+#line{background:#ffe6a1;height:100%}
+#sizing,#fine{font-size:13px;letter-spacing:.08em}
+#fail{padding:8px 25px;margin-top:20px;background:#fff8dd;color:#282128}
+#tourHead{position:absolute;inset:var(--top) var(--left) auto;display:flex;align-items:flex-start;justify-content:space-between;z-index:5;pointer-events:none}
+#tour .floating,#tour .attribution,#stick,#mini{pointer-events:auto}
+#tour :is(.floating,#stick,#how,#tourNote,#compass,#fine,#elevation){background:#131b22aa;border:1px solid #fff7df63;box-shadow:0 3px 17px #0002;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tour .floating{height:46px;min-width:46px;letter-spacing:.06em;font-size:15px;gap:10px;touch-action:none}
+#tour .floating:hover{background:#172532d9}
+#tour .floating .icon{width:21px;height:21px;stroke-width:1.65}
+#esc,#readNow{padding:0 19px}
+#tour #readNow{background:#992c24e8;border-color:#edbf8c}
+.tools3{display:flex;gap:12px}
+#tour #sitePicker{position:absolute;top:0;left:50%;translate:-50% 0;gap:13px;padding:10px 20px 10px 29px;min-height:59px;height:auto;border-radius:23px}
+#sitePicker b{display:block;letter-spacing:.16em;text-indent:.16em;font-family:var(--serif);font-size:20px;line-height:1.32}
+#sitePicker small{display:block;font-size:12px;color:#fff1cf;line-height:1.45;margin-top:2px}
+#sitePicker svg{width:16px!important}
+#pilot{pointer-events:none;z-index:3}
+#mini{position:absolute;top:calc(var(--top) + 64px);left:var(--left);height:147px;width:98px;background-size:cover;background-position:center;border:2px solid #fff7e1ae;border-radius:13px;box-shadow:0 2px 14px #12192455;cursor:crosshair}
+.travelling #mini{background-image:url('../christmas/nav.webp')}
+#pin{width:14px;height:14px;border:2px solid #fff;box-shadow:0 0 0 6px #f94c2855,0 0 10px #0009;position:absolute;pointer-events:none;background:#f94c28;border-radius:50%}
+#pin:after{content:"";position:absolute;width:18px;height:11px;left:-4px;top:-11px;background:white;clip-path:polygon(50% 0%,100% 100%,50% 74%,0% 100%)}
+#compass{position:absolute;right:var(--left);top:calc(var(--top) + 64px);width:52px;height:52px;border-radius:50%}
+#needle{position:absolute;inset:0}
+#needle b{position:absolute;top:3px;font:600 10px sans-serif;left:50%;transform:translateX(-50%)}
+#needle svg{height:23px;position:absolute;top:50%;left:50%;transform:translate(-50%,-45%)}
+#fine,#elevation{position:absolute;font-size:12px;padding:.45em .98em;border-radius:18px}
+#elevation{left:var(--left);top:calc(var(--top) + 64px)}
+#fine{top:calc(var(--top) + 82px);left:50%;translate:-50% 0}
+#tour #stick{width:126px;aspect-ratio:1;position:absolute;left:var(--left);bottom:var(--rail);border-radius:50%;cursor:move;touch-action:none;background:#1d283968}
+#stick svg{width:100%;fill:none;stroke:#fffdf6;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+#grip{position:absolute;width:38%;height:38%;top:31%;left:31%;background:linear-gradient(150deg,#fffc,#fff8);border-radius:50%;box-shadow:0 1px 8px #0004;outline:1px solid #fff9}
+#keypad{position:absolute;right:var(--left);bottom:var(--rail);display:flex;gap:10px;flex-direction:column}
+#tour .attribution{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--bottom) + 4px);font-size:11px;letter-spacing:.035em;text-shadow:0 1px 3px #000;white-space:nowrap;background:#0c172163;border-radius:30px;padding:4px 11px;color:#fffb}
+.attribution a{color:#fff;text-decoration:none}
+#how,#tourNote{position:absolute;left:50%;translate:-50% 0;border-radius:30px;padding:10px 21px;bottom:var(--rail);font-size:14px;font-weight:400;letter-spacing:.05em;white-space:nowrap}
+#tourNote{bottom:21%;font-size:14px}
+#how .touch{display:none}
+#places,#credits{background:none;inset:0;margin:auto;box-shadow:none;border:none;padding:0;color:#382820;width:min(470px,92vw);max-height:89dvh;border-radius:18px;overflow-y:auto}
+#places section{padding:29px 29px 31px;background:#fcf5e8}
+#places h2{font:600 25px var(--serif);letter-spacing:.12em;color:#721e19}
+#goBack{float:right;display:flex;width:40px;height:40px;margin:-7px -10px 0 0}
+#goBack .icon,#hideSources .icon{stroke:currentColor;width:20px;height:20px}
+#places h3{font:600 14px var(--sans);margin:24px 0 10px;color:#875336;letter-spacing:.06em}
+.pairPlaces{display:flex;gap:9px;flex-wrap:wrap}
+.pairPlaces button{height:43px;flex:1;min-width:70px;border-radius:10px;font-size:15px;border:1px solid #a6754966;background:#fffcf4;color:#412215}
+.pairPlaces button:hover{border-color:#9a5122}
+.pairPlaces button[aria-current=true]{background:#992921;color:#fff7e9;border-color:#902e1b}
+#places p{margin:18px 0 22px;font-size:13px;color:#795941;line-height:1.8}
+#places a{display:block;border-top:1px solid #9c7c5640;padding:16px 0 0;text-decoration:none;font-size:15px;color:#89221c}
+#places a small{display:block;color:#836957;margin-top:3px}
+#credits p{margin:4px auto}
+#credits li a{line-height:1.9}
+@media(pointer:coarse),(max-width:760px){
+ #how .keys{display:none}#how .touch{display:inline}
+}
+@media(max-width:810px){
+ #tour{--left:max(env(safe-area-inset-left),16px);--top:max(env(safe-area-inset-top),18px);--rail:calc(var(--bottom) + 44px)}
+ #tour #readNow,#tour #esc{width:44px;min-width:44px;height:44px;padding:0}
+ #esc span,#readNow span,#full{display:none}
+ #tour #sitePicker{padding:9px 14px 9px 20px;min-height:52px;gap:10px}
+ #sitePicker b{font-size:18px}#sitePicker small{font-size:11px}
+ #tour #stick{width:clamp(98px,29vw,118px)}
+ #mini{width:66px;height:99px;border-radius:9px;top:calc(var(--top) + 60px)}
+ #compass{height:44px;width:44px;top:calc(var(--top) + 60px)}
+ #needle b{font-size:9px;top:1px}
+ #how,#tourNote{padding:8px 13px;bottom:calc(var(--rail) + 175px);font-size:12px;letter-spacing:0}
+ #tour #fine{font-size:11px;top:calc(var(--top) + 64px)}
+ #tour .attribution{font-size:10px}
+ #places section{padding:25px 21px}
+ #tour #keypad .floating{min-width:44px;height:44px}
+ #post #roam.glass{font-size:13px;gap:5px;padding:0 13px;letter-spacing:.01em}
+}
+@media(max-width:355px){#place{font-size:11px}#post #source{letter-spacing:0;gap:3px}#post #roam.glass{font-size:12px}}
+@media(max-height:580px){
+ #tour{--rail:32px;--top:max(env(safe-area-inset-top),10px)}
+ #how,#tourNote{bottom:34px;font-size:12px}#mini{width:47px;height:70px;top:calc(var(--top) + 57px)}
+ #tour #stick{width:88px}#tour #keypad .floating{min-width:37px;height:37px}#keypad{gap:5px}#compass{display:none}
+ #tour .attribution{bottom:1px}#tour #fine{top:calc(var(--top) + 62px)}
+}
+@media(max-height:430px){#how,#mini{display:none}#tour #sitePicker{min-height:42px;padding:4px 15px}#sitePicker small{font-size:10px;margin:0}#sitePicker b{font-size:15px}}
+#places,#credits{height:auto}#places section,#credits section{width:100%}
+
+#grade{margin-top:12px;gap:3px;border-radius:10px;background:#e6d9c7;padding:3px}
+#grade button{font-size:13px;height:32px;border:0;background:transparent;color:#764e34}
+#grade button[aria-pressed=true]{background:#fffbf2;box-shadow:0 1px 5px #492c1a21}
+#tour:focus{outline:none}
+#post.travelling{touch-action:none}
+#tour .floating,#tour #how,#tour #compass,#tour .attribution,#tour #stick,#tour #fine,#tour #elevation,#tour #tourNote{backdrop-filter:none;-webkit-backdrop-filter:none}
+#places:focus-visible,#credits:focus-visible{outline:0}
+#places,#credits{height:fit-content}
+#places::backdrop,#credits::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+#places section,#credits section{max-width:100%;border-radius:15px}
+#tourHead #esc:focus-visible,.tools3 #readNow:focus-visible{outline-offset:2px}
+@media(max-width:352px){#tour #sitePicker{gap:4px;padding:8px 10px}#sitePicker small{letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -322,11 +431,7 @@ h1{line-height:1}
 <main id="post" class="spring">
   <div class="scene">
     <img id="mainShot" fetchpriority="high" src="qinhuai.webp" alt="夫子庙秦淮河夜景，画舫和岸边龙壁的灯火照亮河面" data-lens="71" data-aim="-0.214" data-place="秦淮河" draggable="false">
-    <img class="extra" hidden fetchpriority="low" src="pavilion.webp" alt="夫子庙前的画舫、奎星阁与河畔楼台" data-lens="68" data-aim="-0.208" data-place="夫子庙" draggable="false">
-    <img class="extra" hidden fetchpriority="low" src="riverside-dusk.webp" alt="秦淮河上空的晚霞和两岸的屋檐" data-lens="75" data-aim="0.032" data-place="秦淮河" draggable="false">
   </div>
-  <div id="deck" role="img"><canvas id="photoView"></canvas><img id="still" alt="" hidden></div>
-  <div id="loadNote" role="status" hidden></div>
   <header>
     <div class="brand">
       <svg class="sign" viewBox="0 0 42 52" aria-hidden="true"><use href="#lantern"/></svg>
@@ -348,21 +453,61 @@ h1{line-height:1}
   </section>
   
   <div class="foot">
-    <button id="source" type="button" title="摄影与授权" aria-haspopup="dialog" aria-label="查看南京实景照片的摄影署名和授权">
+    <button id="source" type="button" title="摄影与授权" aria-haspopup="dialog" aria-label="查看南京实景与地图来源">
      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 10c0 6-8.1 12-8.1 12S3.9 16 3.9 10a8.1 8.1 0 1 1 16.2 0Z"/><circle cx="12" cy="10" r="2.9"/></svg>
      <span>南京 · <span id="place">秦淮河</span></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.3M12 7.4v.4"/></svg>
     </button>
-    <button id="roam" class="glass" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="4"/></svg><span>实景漫游</span></button>
+    <button id="roam" class="glass" type="button" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10"/></svg>360° 实景漫游
+    </button>
   </div>
-  <div id="views" role="group" class="explorer" aria-label="切换实景">
-    <button type="button" aria-pressed="true">秦淮灯火</button><button type="button" aria-pressed="false">夫子庙</button><button type="button" aria-pressed="false">两岸晚霞</button>
-  </div>
-  <div id="gesture" class="explorer"><span class="mouse">拖动查看 · 滚轮缩放</span><span class="hand">滑动查看 · 双指缩放</span></div>
-  <div id="tools" class="explorer">
-    <button type="button" id="bigger" class="glass" title="放大" aria-label="放大"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button>
-    <button type="button" id="smaller" class="glass" title="缩小" aria-label="缩小"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button>
-    <button type="button" id="home" class="glass" title="恢复视角" aria-label="恢复视角"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#rotate"/></svg></button>
-  </div>
+  <section id="tour" tabindex="-1" aria-label="南京三维自由漫游" hidden>
+    <canvas id="window3" aria-label="仙林校区北区三维航拍实景"></canvas>
+    <canvas id="urban" aria-label="南京主城三维地图" hidden></canvas>
+    <div id="start">
+      <div id="poster"></div>
+      <div class="loading-info">
+        <div class="rosette">N A N J I N G</div>
+        <h2 id="launchword">正在加载实景</h2>
+        <div class="progress"><div id="line"></div></div>
+        <div id="sizing" aria-live="polite"></div>
+        <button type="button" id="fail" hidden>重试</button>
+      </div>
+    </div>
+    <div id="tourHead">
+      <button id="esc" class="floating" title="返回贺卡" aria-label="返回贺卡"><svg class="icon" viewBox="0 0 24 24"><path d="M20 12H4 M11 5l-7 7 7 7"/></svg><span>返回贺卡</span></button>
+      <button id="sitePicker" class="floating" title="选择漫游地点" aria-haspopup="dialog">
+       <span><b id="siteName"></b><small id="scope"></small></span>
+       <svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="tools3">
+       <button id="full" class="floating" aria-label="全屏" title="全屏"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+       <button id="readNow" class="floating" title="拆开祝福" aria-label="拆开祝福"><svg class="icon"><use href="#envelope"/></svg><span>拆开祝福</span></button>
+      </div>
+    </div>
+    <div id="pilot" hidden>
+      <div id="fine" hidden></div>
+      <div id="compass"><div id="needle"><b>N</b><svg viewBox="0 0 16 22"><path fill="#ff654e" d="M8 0l6 12-6-3-6 3z"/><path fill="#fff" d="M8 22L2 12l6-3 6 3z"/></svg></div></div>
+      <div id="mini"><span id="pin"></span></div>
+      <div id="elevation"></div>
+      <div id="stick" aria-label="拖动摇杆，向前后左右移动">
+       <svg viewBox="0 0 100 100"><path d="m46 13 4-4 4 4m0 74-4 4-4-4m-33-41-4 4 4 4m74-8 4 4-4 4"/></svg>
+       <div id="grip"></div>
+      </div>
+      <div id="keypad">
+       <button id="origin" class="floating" aria-label="回到起点" title="回到起点 (R)"><svg class="icon"><use href="#rotate"/></svg></button>
+       <button id="KeyE" class="floating" aria-label="上升" title="上升 (E)"><svg class="icon" viewBox="0 0 24 24"><path d="m5 14 7-7 7 7M12 7v12"/></svg></button>
+       <button id="KeyQ" class="floating" aria-label="下降" title="下降 (Q)"><svg class="icon" viewBox="0 0 24 24"><path d="m5 10 7 7 7-7M12 17V5"/></svg></button>
+      </div>
+      <div id="how">
+       <span class="keys">W A S D 移动　·　拖动环视　·　Q 下降 / E 上升</span>
+       <span class="touch">左侧摇杆移动　·　滑动环视　·　右侧升降</span>
+      </div>
+      <div id="tourNote" role="status" hidden></div>
+      <button id="school" class="attribution">张宏 · Geo3DGS　CC BY 4.0　ⓘ</button>
+      <div id="author" class="attribution" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><button id="detail" aria-label="查看数据来源">　ⓘ</button></div>
+    </div>
+  </section>
   <audio id="song" preload="none" loop src="festival.mp3"></audio>
   <div id="info" role="status"></div>
 </main>
@@ -400,14 +545,35 @@ h1{line-height:1}
   </div>
 </dialog>
 
-<dialog id="credits" aria-labelledby="cred">
-   <section>
-    <button type="button" id="hideSources" title="关闭" aria-label="关闭摄影署名"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cross"/></svg></button>
-    <h2 id="cred">南京实景摄影</h2>
-    <ul><li><b>秦淮灯火</b><a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:Qinhuai_River_Night.jpg">SQFP · 原片</a>　<a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li><li><b>夫子庙</b><a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:20240118_Qinhuai_River_in_front_of_Fuzi_Miao.jpg">Windmemories · 原片</a>　<a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li><li><b>两岸晚霞</b><a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/photos/a-river-running-through-a-city-under-a-cloudy-sky-28PPWphsRrU">Akira · 原片</a>　<a target="_blank" rel="noopener noreferrer" href="https://unsplash.com/license">Unsplash License</a></li></ul>
-    <p>照片已缩放、转码和裁切。漫游视角限于原片的拍摄范围。采用 CC 许可的照片及其改编沿用原许可。</p>
-   </section>
-  </dialog>
+<dialog id="credits" aria-labelledby="cred" class="tourDialog">
+<section>
+<button type="button" id="hideSources" title="关闭" aria-label="关闭来源"><svg class="icon"><use href="#cross"/></svg></button>
+<h2 id="cred">关于这段旅程</h2>
+<ul>
+<li><b>仙林 · 实景三维重建</b>
+<p>南京师范大学仙林校区北区，约 200 × 300 米。2022 年 12 月 14 日航拍，选取行知楼、行远楼及周边六块数据，精简、量化并分段加载。天空和远景为辅助渲染。贴近地面、建筑内部和采集边界时会出现模糊或空缺。</p>
+<a href="https://doi.org/10.5281/zenodo.20897217" target="_blank" rel="noopener">张宏团队 · Geo3DGS</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+</li>
+<li><b>南京主城 · 三维地图</b>
+<p>依据道路、水系、楼栋轮廓和已标注的高度绘制。缺失高度采用估算，外观与夜间灯光为模拟。</p>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br>
+<a href="https://download.geofabrik.de/asia/china/jiangsu.html" target="_blank" rel="noopener">Geofabrik</a>　<a href="../christmas/map.bin" download="nanjing.json.gz">地图数据下载</a></li>
+<li><b>贺卡封面 · 取景裁切与转码</b><a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:Qinhuai_River_Night.jpg">秦淮河 · SQFP</a>　<a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+</ul>
+</section>
+</dialog>
+<dialog id="places" aria-labelledby="placesName" class="tourDialog">
+<section>
+<button type="button" id="goBack" aria-label="关闭地点列表"><svg class="icon"><use href="#cross"/></svg></button>
+<h2 id="placesName">漫游南京</h2>
+<h3>实景三维重建　·　仙林北区</h3>
+<div class="pairPlaces"><button data-index="0">行知楼</button><button data-index="1">行远楼</button></div>
+<div id="grade" class="pairPlaces"><button data-quality="std" aria-pressed="true">标准 · 15 MB</button><button data-quality="hd" aria-pressed="false">高清 · 27 MB</button></div>
+<h3>三维地图　·　南京主城</h3>
+<div class="pairPlaces"><button data-index="2">紫峰大厦</button><button data-index="4">玄武湖</button><button data-index="3">夫子庙</button></div>
+<p>仙林两座楼之间可以连续飞行。主城地图可从紫峰飞到秦淮河，建筑外观和夜景灯光为模拟。</p>
+<a href="https://www.bilibili.com/toy/behRPDGyudojY7Eb/index.html" target="_blank" rel="noopener noreferrer">夫子庙实景扫描　↗<small>前往「大队长优化指南」的原作</small></a>
+</section></dialog>
   <script type="application/json" id="enclosed">null</script>
   <script>
 'use strict';
@@ -417,184 +583,87 @@ h1{line-height:1}
   const song=byId('song'), music=byId('music');
   const modal=byId('mail'),compose=byId('compose');
   let musicTimer,audioRequest=false;
-  (function(){
-  const $=id=>document.getElementById(id),post=$('post'),main=$('mainShot'),deck=$('deck'),canvas=$('photoView'),credits=$('credits'),fallback=$('still');
-  const photos=[main,...document.querySelectorAll('img.extra')];
-  const idxButtons=[...$('views').querySelectorAll('button')],roam=$('roam'),hero=document.querySelector('.greeting');
-  let active=false,idx=0,zoom=1,rx=0,ry=0,glass=null,dirty=false,dragged=false;
-  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-  function project(c){
-    const g=c.getContext('webgl',{antialias:false,alpha:false,depth:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
-    if(!g)return;
-    const program=g.createProgram();
-    function add(kind,code){
-      const sh=g.createShader(kind);g.shaderSource(sh,code);g.compileShader(sh);
-      if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(sh));
-      g.attachShader(program,sh);
-    }
-    add(g.VERTEX_SHADER,`attribute vec2 point; varying vec2 uv;
-      void main(){uv=point;gl_Position=vec4(point,0.,1.);}`);
-    add(g.FRAGMENT_SHADER,`precision highp float;
-      varying vec2 uv; uniform sampler2D exposure;
-      uniform vec3 forwardDir; uniform vec3 rightDir; uniform vec3 verticalDir;
-      uniform vec2 frame; uniform float sphere; uniform float offset;
-      void main(){
-        vec3 ray=forwardDir+uv.x*rightDir+uv.y*verticalDir;
-        vec2 xy=ray.xy/ray.z/frame*.5+.5;
-        if(sphere>.5){
-          float az=atan(ray.x,ray.z);
-          xy=vec2(fract(az*.1591549431+offset),.5+ray.y/length(ray.xz)/frame.y*.5);
-        }
-        gl_FragColor=texture2D(exposure,vec2(xy.x,1.-xy.y));
-      }`);
-    g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error('link');
-    g.useProgram(program);
-    const u={};for(const k of ['forwardDir','rightDir','verticalDir','frame','sphere','offset'])u[k]=g.getUniformLocation(program,k);
-    const buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);
-    g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
-    const attr=g.getAttribLocation(program,'point');g.vertexAttribPointer(attr,2,g.FLOAT,false,0,0);g.enableVertexAttribArray(attr);
-    let cached=null;
-    const tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,tex);
-    for(const p of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,p,g.LINEAR);
-    for(const p of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,p,g.CLAMP_TO_EDGE);
-    return (photo,w,h,f,r,v,limits,circle,off)=>{
-      if(cached!==photo){
-        let src=photo;
-        const scale=g.getParameter(g.MAX_TEXTURE_SIZE)/Math.max(photo.naturalWidth,photo.naturalHeight);
-        if(scale<1){
-          src=document.createElement('canvas');src.width=Math.floor(photo.naturalWidth*scale);src.height=Math.floor(photo.naturalHeight*scale);
-          src.getContext('2d').drawImage(photo,0,0,src.width,src.height);
-        }
-        g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,src);
-        if(g.getError())return false;
-        cached=photo;
-      }
-      let factor=Math.min(2,devicePixelRatio||1,Math.sqrt(4800000/(w*h)));
-      const px=Math.round(w*factor),py=Math.round(h*factor);
-      if(c.width!==px||c.height!==py){c.width=px;c.height=py;g.viewport(0,0,px,py)}
-      g.uniform3fv(u.forwardDir,f);g.uniform3fv(u.rightDir,r);g.uniform3fv(u.verticalDir,v);
-      g.uniform2fv(u.frame,limits);g.uniform1f(u.sphere,circle?1:0);g.uniform1f(u.offset,off);
-      g.drawArrays(g.TRIANGLES,0,3);return true;
-    };
-  }
-  const norm=([x,y,z])=>{let d=Math.hypot(x,y,z);return [x/d,y/d,z/d]};
-  const mult=(arr,k)=>arr.map(x=>k*x);
-  let viewWidth=1,viewHeight=1;
-  function draw(){
-    dirty=false;
-    if(!active)return;
-    const img=photos[idx],w=post.clientWidth,h=post.clientHeight,a=w/h;
-    if(!img.naturalWidth||!w||!h)return;
-    const ratio=img.naturalWidth/img.naturalHeight;
-    const circle=img.hasAttribute('data-panorama');
-    const halfWidth=Math.tan(+img.dataset.lens*Math.PI/360);
-    const halfHeight=circle?Math.PI/ratio:halfWidth/ratio;
-    let ySize=(circle?Math.min(halfHeight,1.5/a):Math.min(halfHeight,halfWidth/a))/zoom,xSize=ySize*a;
-    viewWidth=circle?Math.atan(xSize)/Math.PI:xSize/halfWidth;
-    viewHeight=ySize/halfHeight;
-    rx=circle?rx-Math.floor(rx):clamp(rx,-(1-viewWidth)/2,(1-viewWidth)/2);
-    ry=clamp(ry,-(1-viewHeight)/2,(1-viewHeight)/2);
-    // A rectilinear photograph defines rays through a fixed optical centre.
-    // Turn the virtual camera and limit its field to directions captured in the photo.
-    const X=circle?0:rx*2*halfWidth,Y=-ry*2*halfHeight;
-    const f=norm([X,Y,1]),right=norm([1,0,-X]),up=norm([-X*Y,1+X*X,-Y]);
-    const R=mult(right,xSize),U=mult(up,ySize);
-    let limit=1;
-    for(const [i,l] of [[0,halfWidth],[1,halfHeight]]){
-      if(circle&&i===0)continue;
-      for(const sign of [-1,1]){
-        const avail=l*f[2]-sign*f[i];
-        const span=Math.abs(sign*R[i]-l*R[2])+Math.abs(sign*U[i]-l*U[2]);
-        limit=Math.min(limit,avail/Math.max(1e-7,span));
-      }
-    }
-    let success=false;
-    try{
-      if(glass===null)glass=project(canvas)||false;
-      if(glass)success=glass(img,w,h,f,mult(R,limit),mult(U,limit),[halfWidth,halfHeight],circle,rx);
-    }catch{glass=false}
-    canvas.hidden=!success;fallback.hidden=success;
-    if(!success){
-      const ww=Math.max(h*ratio,w)*zoom,hh=ww/ratio;
-      fallback.style.width=ww+'px';fallback.style.height=hh+'px';
-      fallback.style.left=(w*.5-ww*(circle?clamp(rx,.5*w/ww,1-.5*w/ww):.5+rx))+'px';
-      fallback.style.top=(h*.5-hh*(.5+ry))+'px';
-    }
-    $('smaller').disabled=zoom<=1.001;$('bigger').disabled=zoom>=3.499;
-  }
-  function update(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
-  function home(){
-    const pic=photos[idx],circle=pic.hasAttribute('data-panorama');
-    zoom=circle?1:1.08;rx=circle?Number(pic.dataset.panorama):Number(pic.dataset.aim||0);ry=0;
-    draw();
-  }
-  function select(n){
-    idx=(n+photos.length)%photos.length;
-    const img=photos[idx];
-    $('gesture').hidden=false;
-    $('gesture').querySelector('.mouse').textContent=img.hasAttribute('data-panorama')?'拖动环视 360° · 滚轮缩放':'拖动查看 · 滚轮缩放';
-    $('gesture').querySelector('.hand').textContent=img.hasAttribute('data-panorama')?'滑动环视 360° · 双指缩放':'滑动查看 · 双指缩放';
-    idxButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(idx===i)));
-    $('place').textContent=img.dataset.place;
-    fallback.src=img.currentSrc||img.src;
-    deck.setAttribute('aria-label',img.alt);fallback.alt=img.alt;
-    function show(){if(img!==photos[idx])return;$('loadNote').hidden=true;home()}
-    if(!img.naturalWidth){
-      $('loadNote').textContent='正在载入照片…';$('loadNote').hidden=false;
-      img.addEventListener('load',show,{once:true});
-      img.addEventListener('error',()=>{if(img===photos[idx])$('loadNote').textContent='暂时无法打开这张照片，请切换其他视角。'},{once:true});
-    }else show();
-  }
-  const fingers=new Map();
-  function toggle(yes){
-    active=yes;
-    post.classList.toggle('looking',yes);
-    roam.setAttribute('aria-pressed',String(yes));
-    roam.querySelector('span').textContent=yes?'返回贺卡':'实景漫游';
-    hero.hidden=yes;
-    if(yes){$('gesture').hidden=false;select(0)}else{
-      fingers.clear();$('place').textContent=main.dataset.place;
-      $('loadNote').hidden=true;post.classList.remove('dragging');
-    }
-  }
-  roam.addEventListener('click',()=>toggle(!active));
-  idxButtons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));
-  $('smaller').onclick=()=>zoomBy(.8);$('bigger').onclick=()=>zoomBy(1.25);$('home').onclick=home;
-  function zoomBy(factor){if(!active)toggle(true);$('gesture').hidden=true;zoom=clamp(zoom*factor,1,3.5);update()}
-  function move(x,y){rx-=x*viewWidth/post.clientWidth;ry-=y*viewHeight/post.clientHeight; update()}
-  const distance=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
-  post.addEventListener('pointerdown',e=>{
-    if(e.target.closest('button,nav,a')||e.button!==0)return;
-    post.setPointerCapture(e.pointerId);
-    fingers.set(e.pointerId,[e.clientX,e.clientY]);if(fingers.size===1)dragged=false;
-  });
-  post.addEventListener('pointermove',e=>{
-    const p=fingers.get(e.pointerId);if(!p)return;
-    const dx=e.clientX-p[0],dy=e.clientY-p[1];
-    if(!dragged&&Math.hypot(dx,dy)<6&&fingers.size<2)return;
-    dragged=true;if(!active)toggle(true);$('gesture').hidden=true;post.classList.add('dragging');
-    const old=fingers.size===2?distance():0;
-    fingers.set(e.pointerId,[e.clientX,e.clientY]);
-    if(old>0)zoomBy(distance()/old);
-    else if(fingers.size===1)move(dx,dy);
-  });
-  function lift(e){fingers.delete(e.pointerId);if(!fingers.size)post.classList.remove('dragging')}
-  for(const name of ['lostpointercapture','pointerup','pointercancel'])post.addEventListener(name,lift);
-  post.addEventListener('wheel',e=>{
-    if(e.target.closest('button,a'))return;
-    e.preventDefault();zoomBy(Math.exp(-.0012*clamp(e.deltaY,-380,380)));
-  },{passive:false});
-  document.addEventListener('keydown',e=>{
-    if(!active||$('mail').open||credits.open)return;
-    const act=({Escape:()=>{toggle(false);roam.focus()},ArrowRight:()=>select(idx+1),ArrowLeft:()=>select(idx-1),Home:home,'+':()=>zoomBy(1.2),'=':()=>zoomBy(1.2),'-':()=>zoomBy(1/1.2)})[e.key];
-    if(typeof act==='function'){e.preventDefault();act()}
-  });
-  $('source').onclick=()=>credits.showModal();$('hideSources').onclick=()=>credits.close();
-  credits.addEventListener('click',e=>{if(e.target===credits)credits.close()});
-  new ResizeObserver(update).observe(post);
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();glass=false;update()});
-  canvas.addEventListener('webglcontextrestored',()=>{glass=null;update()});
-})();
+  (()=>{var nn=Object.create;var qt=Object.defineProperty;var on=Object.getOwnPropertyDescriptor;var rn=Object.getOwnPropertyNames;var an=Object.getPrototypeOf,cn=Object.prototype.hasOwnProperty;var sn=(e=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(e,{get:(t,r)=>(typeof require<"u"?require:t)[r]}):e)(function(e){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+e+'" is not supported')});var ln=(e,t,r,s)=>{if(t&&typeof t=="object"||typeof t=="function")for(let d of rn(t))!cn.call(e,d)&&d!==r&&qt(e,d,{get:()=>t[d],enumerable:!(s=on(t,d))||s.enumerable});return e};var fn=(e,t,r)=>(r=e!=null?nn(an(e)):{},ln(t||!e||!e.__esModule?qt(r,"default",{value:e,enumerable:!0}):r,e));var tt={name:"xian",count:1974e3,chunks:47e3,sizes:[641669,642532,643792,645246,645591,646240,646831,647397,647798,648174,648685,649253,650131,650797,651010,652022,652206,653333,653421,653822,654534,654915,655117,654960,655098,654801,655057,654547,654247,654531,654847,653954,646391,646543,646608,646744,646274,644715,641457,641717,641445,640824]};function dn(){let e=!1,t,r,s=Float32Array.from({length:4354},(y,c)=>Math.exp(-c/1024));function d(y,c,a,u,U,x,S,w,Q,l,N,A,I,k,B){let o=y*6;t[o]=a*a*A+u*u*I+U*U*k,t[o+1]=a*x*A+u*S*I+U*w*k,t[o+2]=a*Q*A+u*l*I+U*N*k,t[o+3]=x*x*A+S*S*I+w*w*k,t[o+4]=x*Q*A+S*l*I+w*N*k,t[o+5]=Q*Q*A+l*l*I+N*N*k,r[y]=B}function h(y,c){let[a,u,U,x,S,w,Q,l,N,A,I,k,,,B,o,b,m,W]=y,f=new Uint8ClampedArray(o*b*4),v=new Uint32Array(f.buffer),R=o*.5,_=b*.5;for(let M=0;M<b;M++){let D=(_-M)/m,T=w+k*D,q=Math.max(0,Math.min(1,T)),V=Math.sqrt(q),P=Math.min(1,Math.max(0,1+T*1.65)),C=224-145*V,j=231-88*V,F=236-22*V;if(T<0){let O=P*P;C=98+70*P+56*O*O,j=104+81*P+46*O*O,F=106+85*P+45*O*O}let se=4278190080+(C|0)+((j|0)<<8)+((F|0)<<16);v.fill(se,M*o,(M+1)*o)}let z=B<15e4?Math.min(o*.2,69):181;for(let M=0;M<c.length;M++){let D=c[M],T=D*3,q=p[T]-a,V=p[T+1]-u,P=p[T+2]-U,C=q*x+V*S+P*w;if(C<.25)continue;let j=1/C,F=(q*Q+V*l+P*N)*j,se=(q*A+V*I+P*k)*j,O=R+m*F-.5,Me=_-m*se-.5,te=Q-F*x,xe=l-F*S,me=N-F*w,X=se*x-A,ue=se*S-I,Re=se*w-k,Ee=T*2,bt=t[Ee],De=t[Ee+1],ze=t[Ee+2],Mt=t[Ee+3],Ue=t[Ee+4],Et=t[Ee+5],At=bt*te+De*xe+ze*me,kt=De*te+Mt*xe+Ue*me,Rt=ze*te+Ue*xe+Et*me,We=m*m*j*j*W,Xe=We*(At*te+kt*xe+Rt*me)+.265,Ae=We*(X*(bt*X+De*ue+ze*Re)+ue*(De*X+Mt*ue+Ue*Re)+Re*(ze*X+Ue*ue+Et*Re))+.265,Ge=We*(At*X+kt*ue+Rt*Re),Tt=Xe*Ae-Ge*Ge;if(Xe>z*z||Ae>z*z||Tt<1e-4)continue;let Pe=r[D],Ye=Math.min(1,(Pe>>>24)*.00445),He=Ye>.32?7.7:Ye>.08?6:4.2,Lt=Math.sqrt(He*Xe),St=Math.sqrt(He*Ae),It=Math.max(Math.ceil(Me-St),0),_t=Math.min(b-1,Math.floor(Me+St));if(It>_t||O+Lt<0||O-Lt>=o)continue;let Dt=Pe&255,zt=Pe>>8&255,Ut=Pe>>16&255,Qe=Dt*.28+zt*.59+Ut*.13,Ke=.38*Math.min(1,Math.max(0,(C-90)/202)),Oe=1-Ke,Ot=(Dt*1.075-.108*Qe-3)*Oe+202*Ke,Zt=(zt*1.1-.11*Qe-4)*Oe+217*Ke,Jt=(Ut*1.124-.114*Qe-1)*Oe+224*Ke,Pt=Ae/Tt,$t=Ge/Ae,en=1/Ae;for(let Ne=It;Ne<=_t;Ne++){let Ze=Ne-Me,Kt=Ze*Ze*en,Je=O+Ze*$t,Nt=Math.sqrt(Math.max(0,(He-Kt)/Pt)),Vt=Math.max(0,Math.ceil(Je-Nt)),tn=Math.min(o-1,Math.floor(Je+Nt));for(let $e=Vt,ye=(Ne*o+Vt)*4;$e<=tn;$e++,ye+=4){let jt=$e-Je,et=Ye*s[(jt*jt*Pt+Kt)*512|0];f[ye]+=(Ot-f[ye])*et,f[ye+1]+=(Zt-f[ye+1])*et,f[ye+2]+=(Jt-f[ye+2])*et}}}postMessage({pixels:f,W:o,H:b,p:y,used:E},[f.buffer])}let p,g,J,L,E=0,n=new Uint32Array(65536),G=new Float32Array(1),le=new Uint32Array(G.buffer);function $(y){G[0]=y;let c=le[0],a=c>>>16&32768,u=c>>>23&255,U=c&8388607;return a|(u<103?0:u<113?((U|8388608)>>125-u)+1>>1:u>142?31743:(u-112<<10)+(U>>13))}function ee(y,c){return $(y)|$(c)<<16}function ce(y){let c=new Uint8Array(y),a=c.length/16,u=E%1024,U=Math.ceil((u+a)/1024)*1024,x=new Uint32Array(U*8),S=new Float32Array(x.buffer),w=new Float64Array(4);for(let l=0;l<a;l++){let N=(E+l)*3,A=(u+l)*8;S[A]=p[N]=(c[l]+256*c[l+a])/220+200,S[A+1]=p[N+1]=(c[l+2*a]+256*c[l+3*a])/195-90,S[A+2]=p[N+2]=(c[l+4*a]+256*c[l+5*a])/840-66,x[A+3]=c[l+6*a]|c[l+7*a]<<8|c[l+8*a]<<16|c[l+9*a]<<24;let I=Math.exp((c[l+10*a]/26-7.4)*2),k=Math.exp((c[l+11*a]/26-7.4)*2),B=Math.exp((c[l+12*a]/26-7.4)*2),o=c[l+13*a]+256*c[l+14*a]+65536*c[l+15*a],b=o&3,m=w[b+1&3]=((o>>2&127)/127-.5)*Math.SQRT2,W=w[b+2&3]=((o>>9&127)/127-.5)*Math.SQRT2,f=w[b+3&3]=((o>>16)/255-.5)*Math.SQRT2;w[b]=Math.sqrt(Math.max(0,1-m*m-W*W-f*f));let v=w[0],R=w[1],_=w[2],z=w[3],M=1-2*(_*_+z*z),D=2*(R*_-v*z),T=2*(R*z+v*_),q=2*(R*_+v*z),V=1-2*(R*R+z*z),P=2*(_*z-v*R),C=2*(R*z-v*_),j=2*(_*z+v*R),F=1-2*(R*R+_*_);if(e){d(E+l,A,M,D,T,q,V,P,C,j,F,I,k,B,x[A+3]);continue}x[A+4]=ee(M*M*I+D*D*k+T*T*B,M*q*I+D*V*k+T*P*B),x[A+5]=ee(M*C*I+D*j*k+T*F*B,q*q*I+V*V*k+P*P*B),x[A+6]=ee(q*C*I+V*j*k+P*F*B,C*C*I+j*j*k+F*F*B)}if(e){E+=a,postMessage({roll:!0,used:E});return}u&&x.set(pe.subarray(pe.length-8192,pe.length-8192+u*8)),pe=x.slice(-8192);let Q=E>>10;E+=a,postMessage({tex:x,row:Q,used:E},[x.buffer])}let pe;function fe(y){let[c,a,u,U,x,S,w,Q,l,N,A,I,k,B,o]=y;n.fill(0);let b=0,m=Math.min(E,o);for(let f=0,v=0;f<m;f++,v+=3){let R=p[v]-c,_=p[v+1]-a,z=p[v+2]-u,M=R*U+_*x+z*S;if(M<.11||Math.abs(R*w+_*Q+z*l)>M*k+6||Math.abs(R*N+_*A+z*I)>M*B+6)continue;J[b]=f;let D=65535-Math.min(65535,M*150|0);g[b++]=D,n[D]++}for(let f=0,v=0;f<65536;f++){let R=v+n[f];n[f]=v,v=R}let W=new Uint32Array(b);for(let f=0;f<b;f++)W[n[g[f]]++]=J[f];if(e){h(y,W);return}postMessage({idx:W,p:y,used:E},[W.buffer])}onmessage=({data:y})=>{y.count?(L=y.count,e=y.cpu,e&&(t=new Float32Array(L*6),r=new Uint32Array(L)),p=new Float32Array(L*3),g=new Uint16Array(L),J=new Uint32Array(L)):y.buf?ce(y.buf):fe(y.p)}}var hn=`#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D cloud;
+uniform vec3 eye,front,rightV,upV;
+uniform vec2 extent;
+uniform float lens,softness;
+layout(location=0) in uint id;
+out vec2 coord;
+flat out vec4 ink;
+void main(){
+  ivec2 at=ivec2((id & 1023u)*2u,id>>10);
+  uvec4 cell=texelFetch(cloud,at,0);
+  vec3 dif=uintBitsToFloat(cell.xyz)-eye;
+  vec3 p=vec3(dot(dif,rightV),dot(dif,upV),dot(dif,front));
+  gl_Position=vec4(2.,2.,2.,1.);
+  if(p.z<0.19)return;
+  vec2 focus=lens*p.xy/p.z;
+  if(any(greaterThan(abs(focus),extent+vec2(130.))))return;
+  uvec4 param=texelFetch(cloud,at+ivec2(1,0),0);
+  vec2 a=unpackHalf2x16(param.x),b=unpackHalf2x16(param.y),c=unpackHalf2x16(param.z);
+  mat3 cov=mat3(a,b.x, a.y,b.y,c.x, b.x,c);
+  vec3 jx=(lens*rightV-focus.x*front)/p.z,jy=(lens*upV-focus.y*front)/p.z;
+  vec3 cx=cov*jx,cy=cov*jy;
+  float xx=max(dot(jx,cx)*softness,.0001)+.26;
+  float yy=max(dot(jy,cy)*softness,.0001)+.26;
+  float xy=dot(jx,cy)*softness;
+  vec4 tint=vec4(uvec4(cell.w,cell.w>>8,cell.w>>16,cell.w>>24)&uvec4(255u))/255.;
+  tint.a*=smoothstep(.19,1.,p.z);
+  float mid=(xx+yy)*.5;
+  float span=length(vec2((xx-yy)*.5,xy));
+  vec2 direction=span<.00001?vec2(1.,0.):normalize(vec2(xy,mid+span-xx)+vec2(.0000001,0.));
+  float major=sqrt(max(.2,mid+span)),minor=sqrt(max(.2,mid-span));
+  if(major>205.||minor>91.)return;
+  tint.a*=1.-smoothstep(68.,201.,major);
+  if(tint.a<.008)return;
+  float bound=clamp(2.92+(tint.a-1.)*.9,1.7,2.92);
+  coord=(vec2(ivec2(gl_VertexID&1,gl_VertexID>>1))*2.-1.)*bound;
+  vec2 axis=major*direction*coord.x+minor*vec2(-direction.y,direction.x)*coord.y;
+  gl_Position=vec4((focus+axis)/extent,0.,1.);
+  vec3 col=tint.rgb;
+  float l=dot(col,vec3(.28,.59,.13));
+  col=mix(vec3(l),col,1.13);
+  col=clamp(col*vec3(.982,.992,1.023)+vec3(-.023,-.02,-.008),.0,1.);
+  float haze=smoothstep(85.,300.,p.z);
+  ink=vec4(mix(col,vec3(.79,.85,.88),haze*.5),min(1.,tint.a*1.14));
+}`,pn=`#version 300 es
+precision highp float;
+in vec2 coord;
+flat in vec4 ink;
+out vec4 color;
+void main(){
+ float d=dot(coord,coord);
+ if(d>8.6)discard;
+ float alpha=ink.a*exp(-.5*d);
+ color=vec4(ink.rgb*alpha,alpha);
+}`,xn=`#version 300 es
+out vec2 uv;
+void main(){uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(uv,0.,1.);}`,mn=`#version 300 es
+precision highp float;
+in vec2 uv;uniform vec3 front,rightV,upV,eye;
+uniform vec2 extent;uniform float lens;
+out vec4 color;
+float h(vec2 v){vec3 p=fract(v.xyx*vec3(.1031,.103,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+float noise(vec2 x){vec2 t=fract(x);vec2 i=floor(x);t=t*t*(3.-2.*t);return mix(mix(h(i),h(i+vec2(1,0)),t.x),mix(h(i+vec2(0,1)),h(i+1.),t.x),t.y);}
+float octave(vec2 p){return noise(p)*.58+noise(p*2.15)*.25+noise(p*4.23)*.12+noise(p*8.85)*.05;}
+void main(){
+ vec3 dir=normalize(front*lens+rightV*uv.x*extent.x+upV*uv.y*extent.y);
+ float e=dir.z;
+ vec3 sky=mix(vec3(.89,.901,.91),vec3(.21,.493,.802),pow(clamp(e,0.,1.),.56));
+ float glint=max(0.,dot(dir,normalize(vec3(-.74,-.36,.65))));
+ sky+=vec3(.26,.195,.12)*pow(glint,7.)+vec3(.57,.57,.57)*pow(glint,290.);
+ float cloud=octave(dir.xy/(max(.018,e)+.055)*vec2(2.,3.));
+ sky=mix(sky,vec3(.99,.98,.96),.44*smoothstep(.515,.86,cloud)*smoothstep(.01,.14,e));
+ float mountain=octave(dir.xy*5.)*.108-.054;
+ float land=smoothstep(mountain-.014,mountain+.012,e);
+ vec3 ground=mix(vec3(.38,.396,.36),vec3(.675,.737,.788),smoothstep(-.57,.04,e));
+ sky=mix(ground,sky,land*.87+.13);
+ color=vec4(sky,1.);
+}`;function Ct(e,t,r){let s=e.createProgram();for(let[h,p]of[[e.VERTEX_SHADER,t],[e.FRAGMENT_SHADER,r]]){let g=e.createShader(h);if(e.shaderSource(g,p),e.compileShader(g),!e.getShaderParameter(g,e.COMPILE_STATUS))throw Error(e.getShaderInfoLog(g));e.attachShader(s,g),e.deleteShader(g)}if(e.linkProgram(s),!e.getProgramParameter(s,e.LINK_STATUS))throw Error(e.getProgramInfoLog(s));let d={prog:s};for(let h of["eye","front","upV","rightV","lens","extent","softness"])d[h]=e.getUniformLocation(s,h);return d}function Ft(e,t,r,s,d,h=!1){let p=h&&document.createElement("canvas").getContext("webgl2",{failIfMajorPerformanceCaveat:!0}),g=p&&p.getExtension("WEBGL_debug_renderer_info"),J=g?p.getParameter(g.UNMASKED_RENDERER_WEBGL):"",L=!h||!p||!/apple|tegra|radeon|geforce|mali|adreno|amd|nvidia|intel|powervr|arc graphics|iris|metal gpu|rx [0-9]/i.test(J)||/swiftshader|llvmpipe|software|virtual|basic render|lavapipe|softpipe/i.test(J);e.dataset.mode=L?"cpu":"gpu",p&&p.getExtension("WEBGL_lose_context")?.loseContext();let E,n,G,le,$,ee,ce;if(L){if(E=e.getContext("2d",{alpha:!1,willReadFrequently:!0}),!E)throw Error("canvas");let o=Math.min(t.sizes.length,h?42:23);t={...t,sizes:t.sizes.slice(0,o),count:Math.min(t.count,o*t.chunks)}}else{if(n=e.getContext("webgl2",{alpha:!1,antialias:!1,preserveDrawingBuffer:!0,depth:!1,powerPreference:"high-performance"}),!n)throw Error("WebGL 2");G=Ct(n,hn,pn),le=Ct(n,xn,mn),$=n.createTexture(),n.bindTexture(n.TEXTURE_2D,$),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_MIN_FILTER,n.NEAREST),n.texParameteri(n.TEXTURE_2D,n.TEXTURE_MAG_FILTER,n.NEAREST),n.texStorage2D(n.TEXTURE_2D,1,n.RGBA32UI,2048,Math.ceil(t.count/1024)),ee=n.createVertexArray(),n.bindVertexArray(ee),ce=n.createBuffer(),n.bindBuffer(n.ARRAY_BUFFER,ce),n.enableVertexAttribArray(0),n.vertexAttribIPointer(0,1,n.UNSIGNED_INT,0,0),n.vertexAttribDivisor(0,1)}let pe=URL.createObjectURL(new Blob(["("+dn.toString()+")()"],{type:"text/javascript"})),fe=new Worker(pe);URL.revokeObjectURL(pe);let y=!1,c=null,a=0,u=0,U=!1,x=0,S=!1,w=L||navigator.deviceMemory&&navigator.deviceMemory<4,Q=matchMedia("(pointer:coarse)").matches?3:4,l=new AbortController;fe.postMessage({count:t.count,cpu:L}),fe.onerror=()=>d("线程"),fe.onmessage=({data:o})=>{if(!S){if(o.roll){if(a=o.used,s(a/t.count,u>0),a<t.count&&a!==t.chunks*3&&a!==t.chunks*4&&a!==t.chunks*12)return}else if(o.pixels)(e.width!==o.W||e.height!==o.H)&&(e.width=o.W,e.height=o.H),E.putImageData(new ImageData(o.pixels,o.W,o.H),0,0),u=1,U=!1,c=o.p,x=o.used,s(a/t.count,!0);else if(o.tex){if(n.bindTexture(n.TEXTURE_2D,$),n.texSubImage2D(n.TEXTURE_2D,0,0,o.row,2048,o.tex.length/8192,n.RGBA_INTEGER,n.UNSIGNED_INT,o.tex),a=o.used,s(a/t.count,u>0),a<t.count&&a>t.chunks&&Math.floor(a/t.chunks)%7!==0)return}else n.bindBuffer(n.ARRAY_BUFFER,ce),n.bufferData(n.ARRAY_BUFFER,o.idx,n.DYNAMIC_DRAW),u=o.idx.length,U=!1,c=o.p,x=o.used,s(a/t.count,u>0);r()}};let N=0,A=0;async function I(o){for(let b=0;b<3;b++)try{let m=await fetch("../christmas/"+t.name+o+".bin",{signal:l.signal,cache:"force-cache"});if(!m.ok)throw Error("数据");let W=await new Response(m.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();if(W.byteLength!==Math.min(t.chunks,t.count-o*t.chunks)*16)throw Error("数据");return W}catch(m){if(b===2||S)throw m}}async function k(){let o=[];for(;N<t.sizes.length&&!S;){for(let m=0;m<Q&&N<t.sizes.length;m++)o.push(I(N++));let b=await Promise.all(o);if(o=[],S)return;for(let m of b)fe.postMessage({buf:m},[m]);await new Promise(m=>setTimeout(m,18))}}k().catch(o=>{S||d("数据")});function B(o,b,m,W,f,v){let R=e.clientWidth,_=e.clientHeight;if(!R||!_)return;let M=Math.min(devicePixelRatio||1,2,Math.sqrt((L?v?127e3:115e4:v?72e4:w?12e5:246e4)/(R*_))),D=Math.round(R*M),T=Math.round(_*M);!L&&(e.width!==D||e.height!==T)&&(e.width=D,e.height=T,n.viewport(0,0,D,T));let q=Math.max(T*1.053,D*.58),V=Math.cos(W),P=Math.sin(W),C=Math.cos(f),j=Math.sin(f),F=[o,-m,b],se=[P*C,V*C,j],O=[V,-P,0],Me=[-P*j,-V*j,C],te=L?v?154e3:t.count:v?w?248e3:475e3:t.count,xe=[...F,...se,...O,...Me,D*.5/q+.2,T*.5/q+.2,te,D,T,q,v?1.85:1.22];if(!U&&a>0&&(!c||Math.min(x,te)!==Math.min(a,te)||te!==c[14]||xe.some((X,ue)=>Math.abs(X-c[ue])>(ue<3?1.2:.009)))&&(U=!0,fe.postMessage({p:xe})),L||!u||!v&&U&&c&&c[14]!==te)return;function me(X){n.useProgram(X.prog),n.uniform3fv(X.front,se),n.uniform3fv(X.rightV,O),n.uniform3fv(X.upV,Me),n.uniform3fv(X.eye,F),n.uniform2f(X.extent,D*.5,T*.5),n.uniform1f(X.lens,q)}n.disable(n.BLEND),n.bindVertexArray(null),me(le),n.drawArrays(n.TRIANGLES,0,3),u&&(n.bindVertexArray(ee),me(G),n.uniform1f(G.softness,1.12+.43*Math.max(0,1-Math.min(a,te)/t.count)),n.enable(n.BLEND),n.blendFunc(n.ONE,n.ONE_MINUS_SRC_ALPHA),n.drawArraysInstanced(n.TRIANGLE_STRIP,0,4,u))}return{draw:B,dispose(){if(S=!0,l.abort(),fe.terminate(),!L){n.deleteTexture($),n.deleteBuffer(ce),n.deleteVertexArray(ee);for(let o of[le,G])n.deleteProgram(o.prog);n.getExtension("WEBGL_lose_context")?.loseContext()}}}}var i=e=>document.getElementById(e),st=i("post"),he=i("tour"),lt=i("urban"),Dn=i("pilot"),rt=i("mini"),nt=i("pin"),yn=i("needle"),oe=(e,t,r)=>Math.max(t,Math.min(r,e));var vn=tt,de=i("window3"),it=!1,gn=i("mail"),ft=i("credits"),ie=i("places"),Xt=st.classList.contains("winter"),Gt=[["行知楼",261,24,2,.508,-.467],["行远楼",251,24,49,.995,-.493],["紫峰大厦",-562,293,-2345,-2.24,-.166],["夫子庙",-399,27,2577,-2.07,-.32],["玄武湖",-45,69,-2779,-2.266,-.098]],ge=Xt?0:1,Y,Se,ut,Te,je="",dt=0,qe=!1,at=!1;var ht=0,ot=0;var Bt,Wt,pt=!1,Ie=new Set,Ce=new Map,ke=null,re=[0,0],K=null,ne=null,wn=()=>!!document.querySelector("dialog[open]"),Ve=i("tourNote");function Fe(e,t=1900){Ve.textContent=e,Ve.hidden=!1,clearTimeout(Wt),Wt=setTimeout(()=>Ve.hidden=!0,t)}var H=()=>ge>1,Be=()=>!he.hidden,_e=()=>Be()&&!wn()&&!document.hidden;function Le(){if(!Be())return;let e=H()?!!ut:qe,t=H()?e?1:0:dt,r=H()?Te===!1?"加载地图失败":"":je,s=!e;i("start").hidden=!s,i("pilot").hidden=s,i("fail").hidden=!r,i("launchword").textContent=r||(H()?"正在构建街区":"正在加载实景"),i("sizing").textContent=r?"请检查网络和 Chrome 硬件加速设置":H()?"南京 · 三维地图":"仙林北区  ·  "+Math.round(t*100)+"%",i("fine").hidden=s||t>=1||!!r,i("fine").textContent="细节加载中 "+Math.round(t*100)+"%",i("line").style.width=t*100+"%",r&&!s&&(Fe("部分细节未载入，请刷新页面重试。",4200),je="")}function Z(){at||!_e()||(at=!0,requestAnimationFrame(kn))}function bn(e,t){dt=e,qe=qe||t,Le()}function ct(e){je=e==="WebGL 2"?"请开启 WebGL 2":"未能加载三维数据",Le()}async function xt(){let e=H();if(i("poster").style.backgroundImage='url("../christmas/'+(ge===1?"geography":"atrium")+'.webp")',i("poster").hidden=e,Mn(e),e)Te||(Te=Promise.all([import("../christmas/town.js"),fetch("../christmas/map.bin",{cache:"force-cache"}).then(t=>{if(!t.ok)throw Error("地图");return new Response(t.body.pipeThrough(new DecompressionStream("gzip"))).json()})]).then(([t,r])=>{ut=t.city(lt,r),Z(),Le()}).catch(t=>{console.warn(t),Te=!1,Le()}));else if(!Se)try{Se=Ft(de,vn,Z,bn,ct,it)}catch(t){console.warn(t),ct(t.message)}Le(),Z()}function Mn(e){de.hidden=e,lt.hidden=!e,rt.hidden=e,i("author").hidden=!e,i("elevation").hidden=!e,i("school").hidden=e,i("siteName").textContent=Gt[ge][0],i("scope").textContent=e?"南京 · 三维地图":"南师大仙林北区 · 航拍实景",i("mini").title="点击小地图移动到对应位置",he.classList.toggle("town",e);for(let t of ie.querySelectorAll("[data-index]"))t.setAttribute("aria-current",t.dataset.index==ge?"true":"false")}function be(){Ie.clear(),Ce.clear(),K=null,ne=null,ke=null,re=[0,0],i("grip").style.translate="0px 0px",he.classList.remove("grabbing")}function mt(){be(),Y=Gt[ge].slice(1),ht=0,pt=!1,i("how").hidden=!1,Ve.hidden=!0,Z()}function Yt(e){ie.open&&ie.close(),ge=e,he.hidden=!1,st.classList.add("travelling"),i("roam").setAttribute("aria-pressed","true"),mt(),xt(),document.activeElement&&document.activeElement.blur&&document.activeElement.blur(),he.focus({preventScroll:!0})}function yt(){be(),he.hidden=!0,st.classList.remove("travelling"),i("roam").setAttribute("aria-pressed","false"),location.hash==="#walk"&&history.replaceState(null,"",location.pathname+location.search),i("roam").focus({preventScroll:!0})}function vt(){if(location.protocol==="file:"){window.open("https://mathzeta2.github.io/"+(Xt?"christmas":"newyear")+"/#walk","_blank","noopener");return}Yt(ge)}i("roam").onclick=vt;i("esc").onclick=yt;function Ht(){let e=de.cloneNode(!1);de.onwebglcontextlost=null,de.replaceWith(e),de=e,Se?.dispose(),Se=null,dt=0,qe=!1,je="",wt(de)}for(let e of ie.querySelectorAll("[data-quality]"))e.onclick=()=>{let t=e.dataset.quality==="hd";if(it!==t){it=t,Ht();for(let r of ie.querySelectorAll("[data-quality]"))r.setAttribute("aria-pressed",String(r===e));H()||xt()}ie.close(),Z()};i("readNow").onclick=()=>{be(),i("open").click()};i("sitePicker").onclick=()=>{be(),ie.showModal()};i("goBack").onclick=()=>ie.close();for(let e of ie.querySelectorAll("[data-index]"))e.onclick=()=>Yt(Number(e.dataset.index));i("origin").onclick=mt;i("full").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{Fe("此浏览器不支持全屏")}};document.fullscreenEnabled||(i("full").hidden=!0);document.addEventListener("fullscreenchange",()=>{i("full").classList.toggle("reduced",!!document.fullscreenElement),i("full").setAttribute("aria-label",document.fullscreenElement?"退出全屏":"全屏"),Z()});i("fail").onclick=()=>{H()?Te=null:Ht(),xt()};for(let e of["source","school","detail"])i(e).onclick=()=>{be(),ft.showModal()};i("hideSources").onclick=()=>ft.close();for(let e of[ie,ft,gn])e.addEventListener("click",t=>{e===t.target&&e.close()}),e.addEventListener("close",Z);function En(){clearTimeout(Bt),Bt=setTimeout(Z,190)}function ae(){ht=performance.now(),pt=!0,i("how").hidden=!0,En(),Z()}function we(e,t,r,s){let[d,h,p,g,J]=Y,L=H()?oe(h*.48+12,13,216):oe((h+41)*.146+3,3.7,18),E=s*L,n=Math.max(1,Math.hypot(e,t));e*=E/n,t*=E/n,d+=Math.sin(g)*e+Math.cos(g)*t,p+=-Math.cos(g)*e+Math.sin(g)*t,h+=r*E*.85;let G=H()?[-2550,2550,3,900,-5200,5100]:[217,407,-32,105,-223.5,66],le=oe(d,G[0],G[1]),$=oe(p,G[4],G[5]),ee=G[2];!H()&&$<-109&&(ee=Math.max(-32,-33+(-$-109)*.173));let ce=oe(h,ee,G[3]);le!==d||$!==p?Fe(H()?"已到地图边缘，转身继续探索":"已到航拍范围边缘，转身继续探索",1500):h!==ce&&Fe(h<ee?"已到最低高度":"已到最高高度",850),Y=[le,ce,$,g,J]}function An(){let[e,t,r,s]=Y;H()?i("elevation").textContent=Math.round(t)+" m":(nt.style.left=(e-212)/2+"%",nt.style.top=(r+229)/3+"%",nt.style.transform="translate(-50%,-50%) rotate("+s+"rad)"),yn.style.rotate=-s+"rad"}function gt(e,t){Y[3]+=e,Y[4]=oe(Y[4]+t,-1.51,1.46)}function kn(e){if(at=!1,!_e())return;let t=E=>+(Ie.has(E)||[...Ce.values()].includes(E)),r=t("KeyW")-t("KeyS")-re[1],s=t("KeyD")-t("KeyA")+re[0],d=t("KeyE")-t("KeyQ"),h=t("ArrowRight")-t("ArrowLeft"),p=t("ArrowUp")-t("ArrowDown"),g=r||s||d||h||p,J=ot?oe((e-ot)/1e3,.003,.12):.022;ot=g?e:0,g&&(gt(h*J*1.32,p*J*1.08),we(r,s,d,J*(t("ShiftLeft")||t("ShiftRight")?3:1)),ae()),An();let L=H()?ut:Se;L&&L.draw(...Y,!!(g||performance.now()-ht<165&&pt))}var Rn=["KeyW","KeyS","KeyA","KeyD","KeyQ","KeyE","ArrowRight","ArrowLeft","ArrowUp","ArrowDown","ShiftLeft","ShiftRight"];addEventListener("keydown",e=>{!_e()||e.metaKey||e.ctrlKey||e.altKey||(Rn.includes(e.code)&&(e.preventDefault(),!Ie.has(e.code)&&!e.repeat&&(Ie.add(e.code),e.code.startsWith("Arrow")&&gt(((e.code==="ArrowRight")-(e.code==="ArrowLeft"))*.075,((e.code==="ArrowUp")-(e.code==="ArrowDown"))*.055),/^Key/.test(e.code)&&we((e.code==="KeyW")-(e.code==="KeyS"),(e.code==="KeyD")-(e.code==="KeyA"),(e.code==="KeyE")-(e.code==="KeyQ"),.066),ae())),(e.code==="KeyR"||e.key==="Home")&&mt(),e.key==="Escape"&&!document.fullscreenElement&&yt())});addEventListener("keyup",e=>{Ie.delete(e.code),_e()&&Z()});addEventListener("blur",be);document.addEventListener("visibilitychange",()=>{be(),Z()});addEventListener("resize",()=>{_e()&&Z()});var ve=i("stick");function Qt(e){let t=ve.getBoundingClientRect(),r=e.clientX-t.left-t.width*.5,s=e.clientY-t.top-t.height*.5,d=.317*t.width,h=Math.max(d,Math.hypot(r,s));re=[r/h,s/h],i("grip").style.translate=re[0]*d+"px "+re[1]*d+"px",ae()}ve.onpointerdown=e=>{ke=e.pointerId,ve.setPointerCapture(ke),Qt(e)};ve.onpointermove=e=>{e.pointerId===ke&&Qt(e)};ve.onlostpointercapture=ve.onpointerup=ve.onpointercancel=e=>{e.pointerId===ke&&(Math.hypot(...re)>.1&&we(-re[1],re[0],0,.048),ke=null,re=[0,0],i("grip").style.translate="0px 0px",ae())};for(let e of["KeyE","KeyQ"]){let t=i(e);t.onpointerdown=r=>{t.setPointerCapture(r.pointerId),Ce.set(r.pointerId,e),we(0,0,e==="KeyE"?1:-1,.11),ae()},t.onlostpointercapture=t.onpointerup=t.onpointercancel=r=>{Ce.delete(r.pointerId),Z()},t.onclick=r=>{r.detail===0&&(we(0,0,e==="KeyE"?1:-1,.31),ae())}}rt.onclick=e=>{if(e.detail===0)return;let t=rt.getBoundingClientRect();Y[0]=oe(212+(e.clientX-t.left)/t.width*200,217,407),Y[2]=oe(-229+(e.clientY-t.top)/t.height*300,-223,66),Y[1]=Math.max(Y[1],18),Y[4]=Math.min(Y[4],-.59),ae()};function wt(e){e.onpointerdown=t=>{t.button===0&&(e.setPointerCapture(t.pointerId),K?ne=[t.pointerId,t.clientX,t.clientY]:K=[t.pointerId,t.clientX,t.clientY],he.classList.add("grabbing"))},e.onpointermove=t=>{if(K){if(ne&&(t.pointerId===K[0]||t.pointerId===ne[0])){let r=t.pointerId===K[0]?K:ne,s=r===K?ne:K,d=Math.hypot(r[1]-s[1],r[2]-s[2]),h=Math.hypot(t.clientX-s[1],t.clientY-s[2]);d>2&&h>2&&we(1,0,0,oe(Math.log(h/d),-.28,.28)*1.6),r[1]=t.clientX,r[2]=t.clientY,ae()}else if(t.pointerId===K[0]){let r=3.8/Math.max(400,e.clientWidth);gt((K[1]-t.clientX)*r,(t.clientY-K[2])*r*.73),K[1]=t.clientX,K[2]=t.clientY,ae()}}},e.onpointerup=e.onlostpointercapture=e.onpointercancel=t=>{K&&(t.pointerId===K[0]?(K=ne,ne=null):ne&&ne[0]===t.pointerId&&(ne=null),K||he.classList.remove("grabbing"))},e.onwheel=t=>{t.preventDefault(),we(-1,0,0,oe(t.deltaY,-290,290)*.0019),ae()},e.onwebglcontextlost=t=>{t.preventDefault(),ct("WebGL 2")}}wt(de);wt(lt);location.hash==="#walk"&&vt();window.addEventListener("hashchange",()=>{location.hash==="#walk"&&!Be()?vt():Be()&&location.hash!=="#walk"&&yt()});})();
+
 
   const photo=byId('mainShot');
   function cityPrint(pen){
@@ -834,7 +903,7 @@ h1{line-height:1}
   async function packageGift(data){
     const safe=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
     let html=baseHTML;
-    const files=["qinhuai.webp","pavilion.webp","riverside-dusk.webp","calligraphy.webp","festival.mp3"];
+    const files=["qinhuai.webp","calligraphy.webp","festival.mp3"];
     const pending=files.filter(name=>html.includes('="'+name+'"'));
     const uris=await Promise.all(pending.map(inlineAsset));
     pending.forEach((name,i)=>{html=html.replace('="'+name+'"',()=>'="'+uris[i]+'"')});
@@ -844,11 +913,11 @@ h1{line-height:1}
   byId('web').addEventListener('click',async()=>{
     const data=opened;
     byId('web').disabled=true;
-    tip.textContent='正在打包南京夜景、祝福和音乐…';
+    tip.textContent='正在打包封面、祝福和音乐…';
     try{
       const file=await packageGift(data);
       download(file,'新年快乐.html');
-      tip.textContent='请把下载的 HTML 文件发给朋友，用浏览器打开。';
+      tip.textContent='已保存离线贺卡。三维漫游需联网打开。';
     }catch{
       tip.textContent='网页打包失败，请检查网络或选择保存图片。';
     }finally{byId('web').disabled=false}
