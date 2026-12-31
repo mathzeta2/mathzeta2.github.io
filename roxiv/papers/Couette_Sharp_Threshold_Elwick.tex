@@ -1,0 +1,1333 @@
+% !TeX program = pdflatex
+% Self-contained source. Run pdflatex twice, or use latexmk -pdf.
+% All references are included at the end of this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=29mm,top=26mm,bottom=28mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage[hidelinks,bookmarksnumbered=true,bookmarksopen=true,
+  pdfdisplaydoctitle=true,pdfauthor={Rowan Elwick},
+  pdftitle={The sharp vorticity threshold for inviscid damping near planar Couette flow},
+  pdfkeywords={Euler equations, inviscid damping, Couette flow, vortex patches}]{hyperref}
+\title{The sharp vorticity threshold for inviscid\\[3pt]damping near planar Couette flow}
+\author{Rowan Elwick}
+\date{}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \vspace{12pt}{\large\@author\par}
+  \end{center}\par}
+\makeatother
+\titleformat{\section}{\large\bfseries}{\thesection.}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{.6em}{}
+\titlespacing*{\section}{0pt}{3.1ex plus .8ex minus .5ex}{1.4ex}
+\titlespacing*{\subsection}{0pt}{2.5ex plus .6ex minus .4ex}{1.0ex}
+\titleformat{\paragraph}[runin]{\normalfont\itshape}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{1.6ex plus .5ex minus .2ex}{.55em}
+\newcommand{\subt}[1]{\paragraph*{#1}}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\parindent}{1.3em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\clubpenalty=7500
+\widowpenalty=7500
+\displaywidowpenalty=7500
+\setlength{\emergencystretch}{1.3em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\dm}{\dd\mu}
+\newcommand{\dmm}{\dd\mu\,\mathrm d\mu'}
+\newcommand{\Lin}{L^\infty}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\di}{\displaystyle}
+\newcommand{\fracp}{\frac{1}{4\pi}}
+\newcommand{\Lp}{\log_+}
+\newcommand{\xr}{\xi}
+\newcommand{\yr}{\eta}
+\newcommand{\wt}{\omega_{\mathrm{in}}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\pv}{\operatorname{p.v.}}
+\newcommand{\Hh}{\mathsf{H}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\cs}{c_\ast}
+\newcommand{\Ls}{L_\ast}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Imag}{\operatorname{Im}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\mathfrak A}
+\newcommand{\loss}{\Lambda_\gamma}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\calJ}{\mathsf J}
+\newcommand{\ee}{\mathsf E}
+\newcommand{\Fgap}{F_\gamma}
+\newcommand{\Tgap}{T_\gamma}
+\newcommand{\Hgap}{H_\gamma}
+\newcommand{\sigstar}{\sigma_\ast}
+
+\newcommand{\betap}{\beta_p}
+\newcommand{\Vnorm}{V_{A,B}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We determine the sharp amplitude threshold for inviscid damping of nonnegative vorticity perturbations of the planar Couette flow $(y,0)$. For an integrable, bounded perturbation with finite second moment and amplitude $L<\Ls=3+2\sqrt2$, the induced velocity tends to zero in every $L^p(\R^2)$, $2<p\le\infty$. Stationary elliptic patches exist at every amplitude $L\ge\Ls$. Writing $\gamma=1-L/\Ls$, we bound the velocity at time $t\ge2$ by a constant times
+$[(1+\log(1/\gamma))/\log t]^{1/4+1/(2p)}$.
+We also obtain uniform strip evacuation and a two-term expansion of the vertical second moment. A sharp angular inequality gives the threshold. Localization strictly increases its optimal coefficient at each finite scale, and we quantify the resulting error. A family of elliptic patches remains concentrated for a time $\tau_*\gamma^{-1/4}+O(1)$. Its exact velocity norms and angular integral yield matching lower bounds for the logarithmic losses at fixed mass and with a uniform initial second-moment bound.
+\end{abstract}
+\begingroup\small
+\noindent\textit{2020 Mathematics Subject Classification.} 35Q31, 76B47.\\
+\textit{Keywords.} Two-dimensional Euler equations, inviscid damping, Couette flow, vortex patches.
+\par\endgroup
+
+\section{Introduction}\label{sec:intro}
+An area-preserving flow can stretch a vortex patch until every vertical strip of fixed width contains very little of its mass. For nonnegative vorticity in $L^1\cap L^\infty$, this horizontal dispersion forces the induced velocity to decay. A stationary elliptic vortex obstructs this mechanism. For a Couette shear of unit strength, the smallest positive amplitude of such an ellipse is $3+2\sqrt2$. We prove that the same value is the threshold for damping of \emph{all} nonnegative perturbations with finite mass and finite second moment. We then quantify how the estimates deteriorate as the amplitude approaches this value from below.
+
+\subsection{Equations and main results}
+We study perturbations of the shear $(y,0)$ on $\R^2$ with the convention
+\begin{equation}\label{pde}
+ \partial_t\omega+(y+u^x)\partial_x\omega+u^y\partial_y\omega=0,
+ \qquad
+ u(z)=\frac1{2\pi}\int\frac{(-\eta,\xi)}{r^2}\dm(z').
+\end{equation}
+Here $z=(x,y)$, $(\xi,\eta)=z-z'$, $r=|z-z'|$ and $\mathrm d\mu(z)=\omega(t,z)\dd z$.
+We also write $\mu_t$ to indicate time and $\mu'$ for a second copy of $\mu$. Our assumptions are
+\begin{equation}\label{data}
+ 0\le\wt\in L^1\cap L^\infty,\quad
+ M=\|\wt\|_1>0,\quad L=\|\wt\|_\infty,\quad
+ \int_{\R^2}|z|^2\wt(z)\dd z\le S_0<\infty .
+\end{equation}
+We fix the velocity by the whole-plane Biot--Savart law in \eqref{pde}. Thus $\omega$ denotes the perturbation of the background vorticity $-1$. We use the area-preserving Lagrangian solution in the bounded-vorticity class. Appendix~\ref{sec:transport} gives the construction and uniqueness argument for the unbounded shear. Set
+\[
+ K=\frac{M^2}{4\pi},\qquad \Ls=3+2\sqrt2,\qquad
+ \cs=\Ls^{-1}=3-2\sqrt2,\qquad \betap=\frac14+\frac1{2p}.
+\]
+Here $1/\infty=0$.
+
+\begin{theorem}[Damping and the amplitude threshold]\label{thm:damping}
+Assume \eqref{data}. For $0<L<\Ls$ let
+\[
+ \gamma=1-L/\Ls,\qquad \loss=1+\log(1/\gamma).
+\]
+For every $t\ge2$ the solution of \eqref{pde} satisfies
+\begin{align}
+ \sup_{a\in\R}\int_{|x-a|\le1}\dm
+ &\le C\left(\frac{\loss}{\log t}\right)^{1/2},\label{strip}\\
+ \|u(t)\|_{L^p(\R^2)}
+ &\le C_p\left(\frac{\loss}{\log t}\right)^{1/4+1/(2p)},
+ \qquad 2<p\le\infty.\label{rate}
+\end{align}
+The vertical second moment satisfies
+\begin{equation}\label{moment}
+ \left|\int y^2\dm-\frac{M^2}{2\pi}\left(\log t+\tfrac12\log\log t\right)\right|
+ \le C\loss,\qquad t\ge2 .
+\end{equation}
+Here $C$ depends only on $M$ and $S_0$, and $C_p$ also depends on $p$. In particular, for fixed subcritical data the remainder in \eqref{moment} is bounded as $t\to\infty$.
+
+Conversely, if no upper bound $S_0$ is prescribed in advance, then for each $L\ge\Ls$ and $M>0$ there is a stationary elliptic patch of amplitude $L$, mass $M$ and finite second moment. Its induced velocity has constant, strictly positive $L^p$ norm for every $2<p\le\infty$.
+\end{theorem}
+
+\begin{theorem}[Sharp dependence on the amplitude gap]\label{thm:sharpness}
+Fix $M>0$ and $S_0>2\sqrt2 K/\Ls$. For all sufficiently small $\gamma>0$ there are data satisfying \eqref{data} with $L=(1-\gamma)\Ls$ and a time $\Tgap\asymp\gamma^{-1/4}$ for which
+\[
+ \sup_{a\in\R}\int_{|x-a|\le1}\dd\mu_{\Tgap}\ge c_M,\qquad
+ \|u(\Tgap)\|_p\ge c_{M,p}\quad(2<p\le\infty),\qquad
+ \int y^2\dd\mu_{\Tgap}\le C_M .
+\]
+The constants in these inequalities are positive and independent of $\gamma$. Consequently the powers $1/2$, $\betap$ and $1$ of $\loss$ in \eqref{strip}, \eqref{rate} and \eqref{moment}, respectively, are sharp. With the time weights fixed, none of the factors $\loss^\beta$ can be replaced by $o(\loss^\beta)$ in a bound uniform over the data and $t\ge2$. The conclusion also holds with the initial second moment prescribed to equal $S_0$.
+\end{theorem}
+
+Here and below $A\lesssim B$ means $A\le CB$ for a constant independent of time and the amplitude gap, with additional dependencies indicated when relevant. We write $A\asymp B$ for the two opposite bounds. Theorem~\ref{thm:sharpness} concerns estimates uniform as $L\uparrow\Ls$. It leaves open the optimal decay rate at fixed $L$.
+
+\subsection{Background and approach}
+In the streamwise periodic setting $\mathbb T\times\R$, Bedrossian and Masmoudi \cite{BM} proved nonlinear inviscid damping near Couette flow for small Gevrey perturbations. On the whole plane a perturbation can also disperse in the horizontal direction. Guo and Luo \cite[Theorem~1.3 and Section~5]{GL} established evacuation of vertical strips and decay of the induced velocity at all late times for sufficiently small nonnegative perturbations at bounded-vorticity regularity. Their proof uses a logarithmic interaction to control close pairs. For $L<1/2$, the abstract of Liu \cite{Liu} reports the two divergent terms of the vertical second moment in \eqref{moment} and a quadratic correction to a modulated Hamiltonian. We use this type of correction in Section~\ref{sec:energy} and give the full argument, including its dependence on $L$.
+
+Steady elliptic vortices in a linear strain and the motion of ellipses in a uniform shear were studied by Moore and Saffman \cite{MS} and Kida \cite{Kida}. We recall the steady solutions in Section~\ref{sec:ellipse}. The central issue is to show why an arbitrary nonnegative density cannot obstruct damping at a smaller amplitude. To see the relevant constant, consider
+\[
+ D=\int y^2\dm,\qquad Y=\fracp\iint\frac{\eta^2}{r^2}\dmm .
+\]
+The derivative of the mixed moment is $D+K-2Y$. Sections~\ref{sec:angular} and~\ref{sec:hilbert} show that $K-2Y\ge-\cs LD$ by studying the density of pairwise slopes. The Hilbert transform of that density satisfies a disk constraint which retains the sharp constant. Equality holds for the critical ellipse.
+
+A global moment alone does not exclude concentration of a portion of the mass. Sections~\ref{sec:local} and~\ref{sec:interaction} localize the estimate, quantify the error, and construct counterexamples to retaining the sharp constant at any finite scale. The scale can nevertheless be chosen of order $\gamma^{-1}$ near the threshold. Section~\ref{sec:time} splits the time integral of $Y/(1+t)$ where the localized estimate becomes effective. This gives a logarithmic bound, which the modulated Hamiltonian converts into the estimates of Theorem~\ref{thm:damping} in Sections~\ref{sec:energy} and~\ref{sec:decay}.
+
+For the converse, we decrease the vorticity of a critical ellipse at fixed mass. The first integral of its shape equation has a triple zero at criticality. In Sections~\ref{sec:family}--\ref{sec:delay} we use this degeneracy to compute the exit time up to a bounded error, the weighted angular integral up to an error of order $\gamma^{1/4}$, and the exact velocity norms throughout the evolution. These estimates give Theorem~\ref{thm:sharpness}.
+
+\section{The stationary obstruction}\label{sec:ellipse}
+
+We first derive the induced field in our sign convention. For arbitrary semiaxes $a,b>0$ put
+\[
+ E_{a,b}=\{(x,y):x^2/a^2+y^2/b^2<1\},\qquad
+ \omega=L\1_{E_{a,b}},\qquad \sigma=a/b .
+\]
+The induced velocity inside this ellipse is
+\begin{equation}\label{ellipse}
+ u^x=-\frac{La}{a+b}\,y,\qquad u^y=\frac{Lb}{a+b}\,x .
+\end{equation}
+For $a\ge b$ and $L>0$ the total velocity cannot be tangent to the entire boundary. For $a<b$, tangency of $(y+u^x,u^y)$ is equivalent to
+\[
+ \left(1-\frac{La}{a+b}\right)\frac1{a^2}
+ +\frac{Lb}{a+b}\frac1{b^2}=0
+ \quad\Longleftrightarrow\quad
+ L=\frac{1+\sigma}{\sigma(1-\sigma)} .
+\]
+The right side tends to infinity at both ends of $(0,1)$ and is minimized at $\sigma=\sqrt2-1$. Its minimum is $3+2\sqrt2$. This is the classical equilibrium condition for an elliptic vortex in a uniform shear \cite{MS,Kida,O}. For every $L\ge\Ls$ choose a corresponding ratio and fix the scale by $\pi Lab=M$. The interior flow in \eqref{ellipse} with the shear added preserves area and the quadratic form $x^2/a^2+y^2/b^2$. It therefore transports the patch onto itself, giving a stationary solution in the class of Appendix A. Its velocity has constant, strictly positive $L^p$ norm for $2<p\le\infty$.
+
+\subt{Interior and exterior fields}
+Identify $z$ with $x+iy$ and let
+\[
+ C_E(z)=\frac1\pi\int_{E_{a,b}}\frac{\dd A(w)}{z-w},
+ \qquad c=(a+b)/2,\qquad d=(a-b)/2,
+\]
+where $\dd A$ is planar area. The map $z=c\zeta+d/\zeta$ takes $|\zeta|>1$ conformally onto the exterior of the ellipse. Indeed, any two distinct preimages have product $d/c$ of modulus less than one. The unit circle maps to $(a\cos\theta,b\sin\theta)$, and infinity maps to infinity. Thus
+\begin{equation*}
+ C_E(z)=
+ \begin{cases}
+ \overline z-(d/c)z,&z\in E_{a,b},\\
+ ab/(c\zeta), &z=c\zeta+d/\zeta,\quad |\zeta|>1.
+ \end{cases}
+ \tag{6a}\label{cauchy-ellipse}
+\end{equation*}
+The traces agree because $c^2-d^2=ab$. Consequently the piecewise function has distributional $\partial_{\bar z}$ equal to $\1_{E_{a,b}}$, with no boundary measure. This also holds for $C_E$ since $\partial_{\bar z}(1/(\pi z))=\delta_0$. Both functions vanish at infinity. Their difference is entire and zero by Liouville's theorem. Equation \eqref{ellipse} now follows from $u^x-iu^y=-iL C_E/2$.
+
+\subt{Equality in the angular estimate}
+By \eqref{pde} the derivative of the mixed moment $\int xy\dm$ is
+\[
+ \int y^2\dm+\fracp\iint\frac{\xi^2-\eta^2}{r^2}\dmm .
+\]
+A stationary patch makes this expression zero. The moment formulas in Section 7 give a second check of the constants. For this patch $M=\pi Lab$, $D=\int y^2\dm=Mb^2/4$, and
+\[
+ K=\frac{M^2}{4\pi},\qquad \frac{K}{LD}=\frac ab,\qquad
+ Y=-\int yu^x\dm=\frac{La}{a+b}D=\frac{Kb}{a+b}.
+\]
+Hence the ellipse attains equality in the first inequality of \eqref{sharp} below. At $a/b=\sqrt2-1$ it attains equality in both.
+
+\section{A sharp angular inequality}\label{sec:angular}
+\begin{proposition}[Sharp angular inequality]\label{prop:angular}
+Let $\dm=\rho\dd z$ be any finite nonzero measure with $0\le\rho\le L$, total mass $M$ and $D_v=\int (y-v)^2\dm<\infty$ for some $v\in\R$. Define
+\[
+ K=\frac{M^2}{4\pi},\qquad
+ Y=\fracp\iint\frac{\eta^2}{r^2}\dmm,\qquad \cs=3-2\sqrt2.
+\]
+Then
+\begin{equation}\label{sharp}
+ \boxed{\quad Y\le \frac{KLD_v}{K+LD_v},\qquad
+ \fracp\iint\frac{\xi^2-\eta^2}{r^2}\dmm=K-2Y\ge-\cs LD_v .\quad}
+\end{equation}
+The first inequality is attained by uniform ellipses of density $L$ centered at height $v$. The second is attained when their horizontal-to-vertical semiaxis ratio is $\sqrt2-1$.
+\end{proposition}
+
+We prove Proposition~\ref{prop:angular} in this section and the next. By translation take $v=0$ and write $D=D_0$. We first assume $\rho\in C_c^\infty$. The central observation is that the distribution of the slopes of pairs can be controlled through moments on individual lines.
+
+\subt{The distribution of slopes}
+For $q,w\in\R$ set $\rho_q(w,y)=\rho(w+qy,y)$ and define
+\begin{align*}
+ n_q(w)&=\int\rho_q(w,y)\dd y,\qquad
+ m_q(w)=\int y\rho_q(w,y)\dd y,\\
+ A(q)&=\int_{\R^3}|y-y'|\rho_q(w,y)\rho_q(w,y')\dd w\dd y\dd y'.
+\end{align*}
+At fixed $y\ne y'$ the change of variables $(w,q)\mapsto(x,x')=(w+qy,w+qy')$ has absolute Jacobian $|y-y'|$. The set $\eta=0$ has zero product measure. For every bounded Borel function $\varphi$,
+\[
+ \int_\R \varphi(q)A(q)\dd q=\iint\varphi(\xi/\eta)\dmm.
+\]
+Taking $\varphi(q)=1$ and $\varphi(q)=(1+q^2)^{-1}$ gives
+\begin{equation}\label{slopes}
+ \int_\R A(q)\dd q=M^2,\qquad
+ \int_\R\frac{A(q)}{1+q^2}\dd q=4\pi Y .
+\end{equation}
+
+\subt{Two inequalities on every line}
+Fix $q,w$ and abbreviate $g=\rho_q(w,\cdot)$, $n=n_q(w)$, $m=m_q(w)$. When $n>0$ put $\bar y=m/n$. The cumulative mass $B(y)=\int_{-\infty}^y g(t)\dd t$ is $L$-Lipschitz, so
+\[
+ \iint |y-y'|g(y)g(y')\dd y\dd y'
+ \ge \frac1L\int_0^n\int_0^n |s-s'|\dd s\dd s'=\frac{n^3}{3L}.
+\]
+Here $B$ sends $g(y)\dd y$ to Lebesgue measure on $[0,n]$, as follows by testing against a continuous function and applying the chain rule to its primitive. For the upper bound put $s=y-\bar y$, $s'=y'-\bar y$. Double the integral over $|s'|\le |s|$ and bound the inner density by $L$. Since $\int_{-|s|}^{|s|}|s-s'|\dd s'=2s^2$, the same pair integral is at most $4L\int(y-\bar y)^2g(y)\dd y$. Integration in $w$ yields
+\begin{equation}\label{lines}
+ \frac1{3L}\int n_q^3\dd w \le A(q)
+ \le 4L\left(D-\int\frac{m_q^2}{n_q}\dd w\right),
+\end{equation}
+with $0/0=0$. In particular $A\in L^1\cap L^\infty$. The slice means on the right of \eqref{lines} control the Hilbert transform of $A$, as we show next.
+
+\section{The Hilbert transform of the slope density}\label{sec:hilbert}
+
+Continue to assume $0\le\rho\in C_c^\infty(\R^2)$ with $\operatorname{supp}\rho\subset\{|y|\le B\}$. For a real function $g$ on the line write
+\[
+ \Hh_\eps g(q)=\frac1\pi\int_{|q-p|>\eps}\frac{g(p)}{q-p}\dd p,
+ \qquad \Hh g(q)=\lim_{\eps\downarrow0}\Hh_\eps g(q).
+\]
+We will show that for each fixed $q$,
+\begin{equation}\label{hilbert}
+ \Hh A(q)=-2\int_\R m_q(w)\Hh n_q(w)\dd w.
+\end{equation}
+
+\subsection{The principal value under the change of variables}\label{sec:pv}
+The truncated kernel is bounded by $1/(\pi\eps)$. The pushforward formula therefore gives an absolutely convergent integral. Setting $w=x-qy$ and $w'=x'-qy'$ yields $q\eta-\xi=-(w-w')$ and
+\begin{align*}
+ \Hh_\eps A(q)
+ &=\frac1\pi\iint_{|q\eta-\xi|>\eps|\eta|}\frac{\eta}{q\eta-\xi}\dmm\\
+ &=-\frac1\pi\int_{|w-w'|>\eps|\eta|}
+  \frac{\eta}{w-w'}\rho_q(w,y)\rho_q(w',y')\dd w'\dd w\dd y\dd y'.
+ \tag{10a}\label{transported-cutoff}
+\end{align*}
+The width of the excluded interval still depends on $y,y'$. Denote by $J_\eps(q)$ the last integral, including its prefactor, with the uniform cutoff $|w-w'|>\eps$.
+
+\subt{Comparison of the two cutoffs}
+For fixed $w,y,y'$ with $\eta\ne0$ put $t=w-w'$. The difference of the two indicators has constant sign on the symmetric set
+\[
+ S_{\eps,\eta}=\{t:\eps\min(1,|\eta|)<|t|\le\eps\max(1,|\eta|)\}
+\]
+and vanishes elsewhere. In the difference of the integrals, subtract $\rho_q(w,y')$ from $\rho_q(w-t,y')$. The subtracted term integrates to zero by oddness. This cancellation is legitimate even after integrating in the other variables, since
+\[
+ \int_{S_{\eps,\eta}}\frac{|\eta|}{|t|}\dd t
+ =2|\eta|\big|\log|\eta|\big|
+\]
+is locally integrable through $\eta=0$, and the remaining factors have compact support for fixed $q$. The difference of the densities is bounded by $\|\partial_x\rho\|_\infty|t|$. Since $|S_{\eps,\eta}|=2\eps\big|1-|\eta|\big|$, this gives
+\begin{align*}
+ |\Hh_\eps A(q)-J_\eps(q)|
+ &\le\frac{2\eps}{\pi}\|\partial_x\rho\|_\infty
+  \int_{\R\times[-B,B]^2}\rho_q(w,y)|\eta|\big|1-|\eta|\big|\dd w\dd y\dd y'\\
+ &\le C_{B,M,\rho}\eps .\tag{10b}\label{cutoff-cost}
+\end{align*}
+The error depends on a derivative of the smooth approximation. We take the principal value for each smooth density before passing to the bounded-density limit.
+
+\subsection{Completion of the sharp inequality}\label{sec:disk}
+
+With the uniform cutoff we may integrate in $y,y'$ first. Antisymmetry gives
+\begin{align*}
+ J_\eps(q)
+ &=-\frac1\pi\iint_{|w-w'|>\eps}
+ \frac{m_q(w)n_q(w')-n_q(w)m_q(w')}{w-w'}\dd w\dd w'\\
+ &=-2\int m_q(w)\Hh_\eps n_q(w)\dd w .
+\end{align*}
+For $n_q\in C_c^\infty$ subtracting $n_q(w)$ on $|w-w'|\le\eps$ shows
+\[
+ \|\Hh_\eps n_q-\Hh n_q\|_\infty\le
+ (2\eps/\pi)\|\partial_w n_q\|_\infty.
+\]
+Since $m_q\in L^1$, this and \eqref{cutoff-cost} prove \eqref{hilbert} with the indicated sign and factor two.
+
+\subt{A disk constraint}
+Let $n\in C_c^\infty(\R)$ be real. In the upper half-plane the analytic function
+\[
+ G(z)=\frac i\pi\int_\R \frac{n(s)}{z-s}\dd s
+\]
+has boundary values $n+i\Hh n$. In fact, the real part is the Poisson integral of $n$. In the imaginary part at $x+it$, subtract $n(x)$ for $|x-s|\le1$ by oddness. The resulting integrand there is bounded by $\|n'\|_\infty/\pi$, so the boundary limit follows by dominated convergence, locally uniformly in $x$. Integrate $G^3$ around an upper half-disk of radius $R$, first shifting the contour up by a height tending to zero. As $G(z)=O(|z|^{-1})$ at infinity, the arc contributes $O(R^{-2})$. Taking real parts as $R\to\infty$ gives $\int n(\Hh n)^2=\tfrac13\int n^3$. By \eqref{hilbert}, Cauchy--Schwarz and \eqref{lines},
+\[
+ |\Hh A(q)|^2\le4\int\frac{m_q^2}{n_q}\dd w\int n_q(\Hh n_q)^2\dd w
+ \le4\left(D-\frac{A(q)}{4L}\right)LA(q).
+\]
+Thus $A+i\Hh A$ belongs to the closed disk $|w-2LD|\le2LD$. Define
+\[
+ F(z)=\frac i\pi\int_\R\frac{A(s)}{z-s}\dd s,\qquad \Imag z>0 .
+\]
+The real part is positive. The same subtraction identifies the pointwise boundary values, since $A$ is locally smooth by differentiation under its defining integral. Also $A\in L^2$ by \eqref{slopes}--\eqref{lines}. The conjugate Poisson kernel has multiplier $-i\,\mathrm{sgn}(k)e^{-t|k|}$ in the $e^{-ikx}$ convention. By Plancherel its convolution with $A$ converges in $L^2$ as $t\downarrow0$, and the pointwise limit identifies this limit with $\Hh A$. Thus $F(x+it)$ is the Poisson extension of $A+i\Hh A$. By convexity $F$ lies in the same disk. Hence $U=\Rea(1/F)-1/(4LD)$ is nonnegative harmonic.
+
+\subt{Harnack's inequality and passage to bounded densities}
+The disk map $(z-i)/(z+i)$ sends $iT$ to $(T-1)/(T+1)$, giving $U(iT)\le T U(i)$ for $T\ge1$. As $|iT/(iT-s)|\le1$, dominated convergence gives $T F(iT)\to M^2/\pi$. Since $\Rea F(i)=4Y$, we conclude
+\[
+ \frac1{4Y}\ge\Rea\frac1{F(i)}
+ \ge\frac1{4LD}+\lim_{T\to\infty}\frac{U(iT)}T
+ =\frac1{4LD}+\frac{\pi}{M^2}.
+\]
+This proves the first part of \eqref{sharp}. With $s=K/(LD)$, the second follows from
+$s(s-1)/(s+1)+\cs=(s-(\sqrt2-1))^2/(s+1)\ge0$.
+
+Truncate $\rho$ on balls and mollify with nonnegative kernels of unit mass. Choose the smoothing radii so that $0\le\rho_j\le L$ and $\rho_j\to\rho$ in $L^1((1+y^2)\dd z)$. The pair densities converge in $L^1$ with error at most $(\|\rho_j\|_1+M)\|\rho_j-\rho\|_1$. The kernels in \eqref{sharp} are bounded, so the two estimates pass to the limit. The formulas in Section~\ref{sec:ellipse} give equality for the stated ellipses. This proves Proposition~\ref{prop:angular}.\qed
+
+\section{Localization and the amplitude threshold}\label{sec:local}
+
+For $R\ge1$ and a horizontal center $a$ write
+\[
+ h_R(t)=\frac1{1+(t/R)^2},\qquad
+ f_R(t)=R\arctan(t/R),\qquad
+ h=h_R(x-a),\quad f=f_R(x-a).
+\]
+Primes on $h,f$ in this section denote evaluation at $x'$ and $\partial_x f=h$. We write $u$ for the velocity generated by the density under consideration, using the kernel in \eqref{pde}. For any real $v$ put $s=y-v$, $s'=y'-v$ and define
+\[
+ D_a=\int h s^2\dm,\qquad I_a=\int h s u^x\dm,\qquad N_a=\int f u^y\dm.
+\]
+\begin{lemma}[Localization]\label{lem:local}
+For each $0<L<\Ls=1/\cs$ and $M>0$ there is a scale $R_0(M,L)$ such that, for all $R\ge R_0$, all $a,v$ and every density as in Proposition~\ref{prop:angular},
+\begin{equation}\label{local}
+ D_a+I_a+N_a\ge\kappa D_a,\qquad \kappa=\tfrac12(1-\cs L)>0.
+\end{equation}
+\end{lemma}
+
+\subsection{Superlevel sets and the localization error}\label{sec:super}
+\begin{proof}[Proof of Lemma~\ref{lem:local}]
+Let $H=\min(h,h')$, $h_\mathrm{max}=\max(h,h')$ and let $s_\mathrm{max}$ denote $s$ or $s'$ at the point of larger weight (either at a tie). Define
+\[
+ X_H=\fracp\iint H\frac{\xi^2}{r^2}\dmm,\qquad
+ Y_H=\fracp\iint H\frac{\eta^2}{r^2}\dmm.
+\]
+Since $H=\int_0^1\1_{\{h>\tau\}}\1_{\{h'>\tau\}}\dd\tau$, apply \eqref{sharp} to the restriction of $\mu$ to each superlevel set, using the same $v$ and upper bound $L$. Integrating the two inequalities and using $Y\le LD_v$ gives
+\begin{equation}\label{layers}
+ X_H-Y_H\ge-\cs LD_a,\qquad Y_H\le LD_a.
+\end{equation}
+In fact the integrated right-hand moment is exactly $\int_0^1\int_{\{h>\tau\}}s^2\dm\dd\tau=D_a$. An empty restriction contributes zero.
+
+\subt{The cost of varying the weight}
+Symmetrization of \eqref{pde} yields
+\[
+ I_a+N_a=\fracp\iint
+ \frac{\xi(f-f')-(hs-h's')\eta}{r^2}\dmm .
+\]
+Over the segment between $x$ and $x'$ the weight is at least $H$, so $\xi(f-f')\ge H\xi^2$.
+Also $hs-h's'=H\eta+(h-h')s_\mathrm{max}$. Writing $p=(x-a)/R$, $p'=(x'-a)/R$, the identity $(1+p^2)(1+(p')^2)-(p+p')^2=(1-pp')^2$ gives
+\[
+ |h-h'|\le\frac{|\xi|}{R}\sqrt{hh'},\qquad
+ |(h-h')s_\mathrm{max}\eta|
+ \le\delta H\xi^2+\frac{h_\mathrm{max}s_\mathrm{max}^2\eta^2}{4\delta R^2}
+\]
+for $0<\delta<1$. Since $h_\mathrm{max}s_\mathrm{max}^2\le hs^2+h'(s')^2$, we obtain
+\begin{align*}
+ I_a+N_a
+ &\ge(1-\delta)(X_H-Y_H)-\delta Y_H-\frac{M D_a}{8\pi\delta R^2}\\
+ &\ge-\left(\cs L+(1-\cs)L\delta+\frac{M}{8\pi\delta R^2}\right)D_a .
+ \tag{12a}\label{weighted-defect}
+\end{align*}
+Let $\gamma=1-\cs L>0$ and choose
+\[
+ \delta=\min\left\{\tfrac12,\frac{\gamma}{4(1-\cs)L}\right\},
+ \qquad R_0=\max\left\{1,\sqrt{\frac{M}{2\pi\delta\gamma}}\right\}.
+\]
+Each error costs at most $\gamma D_a/4$ for $R\ge R_0$, proving \eqref{local}.
+\end{proof}
+
+\subsection{A counterexample at every finite scale}\label{sec:counter}
+
+The distinction between \eqref{layers} and \eqref{weighted-defect} is essential. The minimum of the two weights retains the sharp coefficient in \eqref{layers}. The actual interaction contains an additional term. We now show that its cost cannot be eliminated at any fixed scale.
+
+\begin{proposition}[Strict loss at a fixed scale]\label{prop:counter}
+Fix $M,L>0$. Let $C_R(M,L)$ be the supremum of $-(I_a+N_a)/(LD_a)$ over all $a,v\in\R$ and densities $0\le\rho\le L$ of mass $M$ and finite second moment. Then
+\begin{equation*}
+ \cs<C_R(M,L)\quad(1\le R<\infty),\qquad
+ C_R(M,L)\le \cs+\frac1R\sqrt{\frac{(1-\cs)M}{2\pi L}}
+ \quad(R\ \text{large}).\tag{12b}\label{best-local}
+\end{equation*}
+Both bounds remain true when $v$ is required to equal $\int hy\dm/\int h\dm$.
+\end{proposition}
+
+The upper bound in \eqref{best-local} follows by taking $\delta=R^{-1}\sqrt{M/(8\pi(1-\cs)L)}$ in \eqref{weighted-defect} once this is less than one. For the strict lower bound we construct a patch symmetric about $y=0$ and take $a=v=0$.
+
+\subt{The functional on patches}
+For a smooth weight $h$ and any primitive $f$, put
+\[
+ \cK_h(z,z')=
+ \frac{\xi(f(x)-f(x'))-\eta(h(x)y-h(x')y')}{r^2},
+\]
+\[
+ \cT_h(E)=\cs\int_E h(x)y^2\dd z+
+ \fracp\iint_{E\times E}\cK_h(z,z')\dd z\dd z' .
+\]
+For $\rho=L\1_E$ the original expressions at $a=v=0$ satisfy
+\[
+ I_0+N_0+\cs L D_0=L^2\cT_{h_R}(E).
+\]
+The constant weight $h\equiv1$ gives $\cT_1(E)\ge0$ for every bounded measurable set $E$ by \eqref{sharp}. For $b>0$ write
+\[
+ \sigstar=\sqrt2-1,\qquad E_b=E_{\sigstar b,b}
+ =\{x^2/(\sigstar b)^2+y^2/b^2<1\}.
+\]
+Let $u_E$ denote the velocity of the patch $\1_{E_b}$ of unit density. By \eqref{ellipse},
+$u_E^x=-\sigstar y/(1+\sigstar)$ and $u_E^y=x/(1+\sigstar)$ inside $E_b$.
+Since $\cs=\sigstar^2=\sigstar(1-\sigstar)/(1+\sigstar)$, the velocity in the modified shear satisfies
+\[
+ V=(\cs y+u_E^x,u_E^y)
+   =\frac{1}{1+\sigstar}(-\sigstar^2 y,x),\qquad
+ V\cdot\nabla(x^2/\sigstar^2+y^2)=0 .
+\]
+Thus $V$ is divergence-free and tangent to $\partial E_b$. The two velocity terms in $V\cdot\nabla(yf)$ are $h(x)y u_E^x$ and $f(x)u_E^y$. Symmetrizing their integrals gives exactly the double integral in $\cT_h$. The divergence theorem now yields, for every $b$ and every such $h$,
+\begin{equation*}
+ \cT_h(E_b)=\int_{E_b} V\cdot\nabla\big(y f(x)\big)\dd z=0.
+ \tag{12c}\label{zero-on-ellipses}
+\end{equation*}
+Thus the unperturbed critical ellipse gives equality even for a translated weight. The strict violation arises from the first variation of this equality.
+
+\subsection{The first variation at the vertical tips}\label{sec:variation}
+
+Define the first variation per unit area by
+\[
+ g_{E,h}(z)=\cs h(x)y^2+\frac1{2\pi}\int_E\cK_h(z,z')\dd z'.
+\]
+On a fixed compact set $f(x)$ and $h(x)y$ are Lipschitz. Thus $\cK_h$ is bounded off the diagonal there, and $g_{E,h}$ is continuous by dominated convergence. For sets $\Omega,E$ in this compact set, put $\Delta=\1_\Omega-\1_E$. Expanding the quadratic functional gives
+\begin{equation*}
+ \cT_h(\Omega)-\cT_h(E)
+ =\int g_{E,h}(z)\Delta(z)\dd z+O(\|\Delta\|_1^2).
+ \tag{12d}\label{first-variation}
+\end{equation*}
+As $\cT_1\ge0$ and $\cT_1(E_b)=0$, adding a small exterior ball gives $g_{E_b,1}\ge0$ outside the ellipse. Removing an interior ball gives $g_{E_b,1}\le0$ inside. Continuity implies $g_{E_b,1}=0$ on the boundary.
+
+\subt{A sign computation at the upper tip}
+Let $z_+=(0,b)$. Subtract $h(0)g_{E_b,1}(z_+)=0$ from $g_{E_b,h}(z_+)$ and choose $f(0)=0$. The local moment cancels and
+\begin{equation*}
+ 2\pi g_{E_b,h}(z_+)
+ =\int_{E_b}\frac{x[f(x)-h(0)x]+[h(x)-h(0)]y(b-y)}
+ {x^2+(b-y)^2}\dd x\dd y .
+ \tag{12e}\label{tip}
+\end{equation*}
+Suppose $h$ is even and strictly decreasing on $(0,\infty)$. The first term in the numerator is strictly negative for $x\ne0$. In the second term pair $y=t$ with $y=-t$. For $t>0$ in the ellipse,
+\[
+ \frac{t(b-t)}{x^2+(b-t)^2}-\frac{t(b+t)}{x^2+(b+t)^2}
+ =\frac{2t^2(b^2-x^2-t^2)}
+ {[x^2+(b-t)^2][x^2+(b+t)^2]}\ge0
+\]
+because $E_b\subset B_b(0)$. Multiplication by $h(x)-h(0)\le0$ gives a nonpositive contribution. Thus $g_{E_b,h}(0,b)=g_{E_b,h}(0,-b)<0$ by reflection.
+
+\subt{Preserving mass, amplitude and the local mean}
+Set $b^2=M/(\pi L\sigstar)$ and $b_\eps^2=b^2-2\eps^2/\sigstar$. For small $\eps>0$ define
+\[
+ \Omega_\eps=E_{b_\eps}\cup B_\eps((0,b+2\eps))\cup B_\eps((0,-b-2\eps)).
+\]
+The three sets are disjoint and $|\Omega_\eps|=M/L$. Reflection in $y$ gives zero weighted vertical mean at every horizontal center. Apply \eqref{first-variation} to $E_{b_\eps}$ and the two added disks. Since \eqref{zero-on-ellipses} holds for $b_\eps$ and $g_{E_{b_\eps},h}-g_{E_b,h}=O(\eps^2)$ uniformly on compact sets, we get
+\begin{equation*}
+ \cT_h(\Omega_\eps)=2\pi\eps^2g_{E_b,h}(0,b)+o(\eps^2)<0.
+ \tag{12f}\label{patch-sign}
+\end{equation*}
+In particular $h=h_R$ works for every finite $R$, with $\eps$ allowed to depend on $R$. This proves Proposition~\ref{prop:counter} for both choices of the vertical center.\qed
+
+\section{A monotone two-point functional}\label{sec:interaction}
+
+We first establish a second-moment bound without using localization. We then average \eqref{local} over horizontal centers to obtain the monotonicity formula.
+
+\subt{Transport and uniform constants}
+Let $\mu$ be the solution measure given by Appendix A. The flow preserves $M$ and $L$. Write $A_x=\int x^2\dm$ and $D=\int y^2\dm$. Splitting at $r=1$ gives
+\[
+ \sup_z\int r^{-1}\dd\mu'\le 2\pi L+M,\qquad
+ \|u\|_\infty\le U:=L+\frac{M}{2\pi}.
+\]
+Along a trajectory starting at $z_0=(x_0,y_0)$,
+\[
+ |y(t)|\le |y_0|+Ut,\qquad |x(t)|\le |x_0|+t|y_0|+U(t+t^2/2).
+\]
+Hence $A_x+D\le C(1+t)^4$. On bounded time intervals, all moments of order at most two are dominated in the initial variables by $C_T(1+|z_0|^2)$. In the subcritical estimates below, unindexed constants $C$ depend only on $M$ and $S_0$, since $L\le\Ls$. The identities also hold for arbitrary finite $L$.
+
+\subt{Conservation along the flow}
+The Hamiltonian and its first consequence are
+\begin{equation}\label{Hamilton}
+ \cH=\frac{D}{2}-\fracp\iint\log r\,\dmm=\text{constant},\qquad
+ D\le C\log(e+t).
+\end{equation}
+For $0<\eps\le1$ put $\ell_\eps(r)=\tfrac12\log(r^2+\eps^2)$. Along a pair of trajectories,
+\[
+ \frac{\dd}{\dd t}\ell_\eps(r)
+ =\frac{\xi\eta+(z-z')\cdot(u(z)-u(z'))}{r^2+\eps^2},\qquad
+ \left|\frac{\dd}{\dd t}\ell_\eps(r)\right|\le\tfrac12+\frac{2U}{r}.
+\]
+The double integral of the majorant is at most $M^2/2+2UM(2\pi L+M)$. Integrate in time in the initial coordinates, then let $\eps\downarrow0$ by dominated convergence. At each endpoint, the negative part is controlled by the density bound and local integrability of $|\log r|$, and the positive part by the second moment. In particular $|\cH(0)|\le C$.
+
+Only after removing the regularization do we use $u=\nabla^\perp\psi$ with $\psi=(2\pi)^{-1}\log|\cdot|*\omega$. Exchanging the points gives, almost everywhere in time,
+\[
+ \frac{\dd}{\dd t}\left(\fracp\iint\log r\,\dmm\right)
+ =\int\nabla\psi\cdot((y,0)+u)\dm=\int yu^y\dm=\tfrac12 D'.
+\]
+Indeed $\int(|y|+U)\int r^{-1}\dd\mu'\dm\le(2\pi L+M)(\sqrt{MD}+UM)$, so the exchange is legitimate. These identities hold in integrated form between any two times.
+
+\subt{The preliminary moment bound}
+Since $\iint r^2\dmm=2M(A_x+D)-2|\int z\dm|^2$, Jensen's inequality for the probability measure $\dmm/M^2$ and $\log r\le\tfrac12\log(1+r^2)$ give
+\[
+ D\le2\cH+K\log\big(1+2(A_x+D)/M\big)\le C\log(e+t),
+\]
+proving \eqref{Hamilton}. This estimate is uniform as $L$ approaches $\Ls$ from below.
+
+\subsection{Averaging the localized inequality}\label{sec:avg}
+
+Fix a finite $R\ge1$ independently of time. Define $\Phi=R^{-1}f_R*h_R$ by one-dimensional convolution. This is odd, and $\widehat h_R(k)=\pi R e^{-R|k|}$ in the $e^{-ikx}$ convention gives
+\begin{equation*}
+ \Phi'(\xi)=\frac1R(h_R*h_R)(\xi)=\frac{\pi/2}{1+\xi^2/(4R^2)},
+ \qquad \Phi(\xi)=\pi R\arctan\frac{\xi}{2R}.
+ \tag{13a}\label{profile}
+\end{equation*}
+In particular $\|\Phi\|_\infty=\pi^2R/2$ while $\|\Phi'\|_\infty=\pi/2$. Put
+\[
+ \mathcal P=\tfrac12\iint\eta\,\Phi(\xi)\dmm,\qquad
+ G=\tfrac12\iint\eta^2\Phi'(\xi)\dmm .
+\]
+For each $a$ take $m_a=\int h\dm>0$ and $v_a=m_a^{-1}\int yh\dm$, with $h=h_R(x-a)$. Evaluate $D_a,I_a,N_a$ from Section 5 at $v=v_a$.
+
+\begin{proposition}[Monotonicity]\label{prop:mono}
+For $L<\Ls$ and $R\ge R_0(M,L)$ the functional $\mathcal P$ is locally absolutely continuous and satisfies, almost everywhere in time,
+\begin{align}
+ \mathcal P'
+ &=G+\iint\eta\Phi'(\xi)u^x(z)\dmm+\iint\Phi(\xi)u^y(z)\dmm \notag\\
+ &=\frac1R\int_\R m_a(D_a+I_a+N_a)\dd a\ \ge\ \kappa G .
+ \label{interaction}
+\end{align}
+Both identities hold for all $M,L>0$ and every finite $R\ge1$.
+\end{proposition}
+
+\begin{proof}
+Along the flow, $\dot\eta=u^y(z)-u^y(z')$ and $\dot\xi=\eta+u^x(z)-u^x(z')$. The derivative of $\eta\Phi(\xi)$ is bounded by $C_{R,U}(1+\eta^2)$. The trajectory bounds in Section 6 imply that $\mathcal P$ is locally absolutely continuous. Exchanging $z,z'$ in each velocity difference cancels the factor $1/2$ and gives the first line of \eqref{interaction}.
+
+\subt{Eliminating the local mean}
+Write $h'=h_R(x'-a)$ and $f=f_R(x-a)$. Expanding the mean gives
+\begin{align*}
+ m_aD_a&=\tfrac12\iint\eta^2hh'\dmm,\qquad
+ m_aI_a=\iint\eta hh' u^x(z)\dmm,\\
+ m_aN_a&=\iint f h' u^y(z)\dmm .
+\end{align*}
+These formulas contain no reciprocal of $m_a$. Thus centers far from most of the mass do not create any division problem. The absolute integrals over $a$ and both points in the three formulas are bounded, respectively, by
+\[
+ \pi RMD,\qquad 2\pi RUM^{3/2}\sqrt D,\qquad
+ \tfrac12\pi^2R^2UM^2,
+\]
+using $\int h_R=\pi R$, $0<h_R\le1$ and $\|f_R\|_\infty=\pi R/2$. Fubini's theorem and the evenness of $h_R$ now give
+\[
+ \int_\R hh'\dd a=R\Phi'(\xi),\qquad
+ \int_\R f h'\dd a=R\Phi(\xi),\qquad
+ G=\frac1R\int_\R m_aD_a\dd a .
+\]
+This proves the second identity. Applying \eqref{local} at each center yields the lower bound in \eqref{interaction}, with $\kappa=(1-\cs L)/2$. This computation avoids differentiating $v_a$.
+\end{proof}
+
+\subsection{The loss persists after averaging}\label{sec:avgloss}
+
+Although averaging eliminates the local mean, it preserves a strict loss in the coefficient.
+
+\begin{proposition}\label{prop:averaged}
+For any prescribed $M,L>0$ and finite $R\ge1$ the patches $L\1_{\Omega_\eps}$ of Section~\ref{sec:variation} give, for sufficiently small $\eps$,
+\begin{equation*}
+ \mathcal P'(0^+)<(1-\cs L)G(0).
+ \tag{14a}\label{averaged-loss}
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+At the initial time take $\rho=L\1_\Omega$ with $\Omega$ symmetric under $y\mapsto-y$. Thus $v_a=0$ for every $a$ at this time. Put $h_a(x)=h_R(x-a)$ and $n_a(\Omega)=\int_\Omega h_a(x)\dd z$, so $m_a=L n_a(\Omega)$. The identities in \eqref{interaction} give
+\[
+ \frac{\mathcal P'(0^+)-(1-\cs L)G(0)}{L^3}
+ =\frac1R\int_\R n_a(\Omega)\cT_{h_a}(\Omega)\dd a .
+\]
+Now take $\Omega=\Omega_\eps$. For all $a$, $\cT_{h_a}(E_b)=0$ by \eqref{zero-on-ellipses}. The kernel bound for \eqref{first-variation} is uniform in $a$ because $\|h_a\|_\infty\le1$ and $\|\partial_xh_a\|_\infty\le1/R$. Since $|\Omega_\eps\triangle E_b|=4\pi\eps^2$, it follows that
+\[
+ \sup_a|\cT_{h_a}(\Omega_\eps)|=O(\eps^2),\qquad
+ \int_\R|n_a(\Omega_\eps)-n_a(E_b)|\dd a
+ \le\pi R|\Omega_\eps\triangle E_b|.
+\]
+Replacing $n_a(\Omega_\eps)$ by $n_a(E_b)$ in the averaged integral therefore costs $O(\eps^4)$. As $\int n_a(E_b)\dd a=\pi R|E_b|$, linearity in $h$ and Fubini reduce the remaining term to $\cT_{\bar h}(\Omega_\eps)$, where
+\[
+ \bar h(x)=\frac1R\int_\R n_a(E_b)h_R(x-a)\dd a
+ =(\ell_b*\Phi')(x),\qquad
+ \ell_b(x)=2\sqrt{(b^2-x^2/\sigstar^2)_+}.
+\]
+The choice of additive constant in the primitive of $\bar h$ is immaterial.
+
+\subt{Strict decrease of the averaged weight}
+By \eqref{profile}, $\Phi'$ is even and strictly decreasing on the positive half-line. For $d>0$ and $x>0$,
+\[
+ \frac{\mathrm d}{\mathrm dx}\int_{-d}^d\Phi'(x-s)\dd s
+ =\Phi'(x+d)-\Phi'(x-d)<0 .
+\]
+The superlevel sets of $\ell_b$ are centered intervals. Integrating over them shows that $\bar h$ is even and strictly decreasing on $(0,\infty)$. Applying \eqref{tip}--\eqref{patch-sign} to $\bar h$ yields
+\[
+ \cT_{\bar h}(\Omega_\eps)+O(\eps^4)
+ =2\pi\eps^2g_{E_b,\bar h}(0,b)+o(\eps^2)<0,
+\]
+proving \eqref{averaged-loss}. For compact patches the right derivative is justified directly along the flow. Cutting off the Biot--Savart kernel on a ball of radius $d$ costs $O(Ld)$ uniformly, so the velocity along trajectories is continuous. The support stays bounded on finite intervals, and the strict inequality persists for a short time.
+\end{proof}
+
+\section{From the interaction estimate to a time integral}\label{sec:time}
+
+Assume $0<L<\Ls$ for the damping argument. Recall $\gamma=1-\cs L$, $\kappa=\gamma/2$ and $Y(t)=(4\pi)^{-1}\iint\eta^2/r^2\dmm$. For a fixed finite $R\ge R_0$ put
+\[
+ \cost=\frac{R}{\kappa}\ge 1 .
+\]
+Our next estimate is
+\begin{equation}\label{weighted}
+ \cI:=\int_0^\infty\frac{Y(t)}{1+t}\dd t\le C(1+\log\cost).
+\end{equation}
+Here $C$ is independent of $R$ and $\kappa$. This is the time integral involving $Y$ that enters the modulated Hamiltonian.
+
+\subsection{Dependence on the localization scale}\label{sec:cost}
+By \eqref{profile}, Cauchy--Schwarz and \eqref{Hamilton},
+\[
+ |\mathcal P(t)|\le\tfrac12\|\Phi\|_\infty\iint|\eta|\dmm
+ \le\frac{\pi^2}{2}RM^{3/2}\sqrt{D(t)}\le CR\sqrt{\log(e+t)}.
+\]
+Integrating \eqref{interaction} and bounding both endpoints yields
+\begin{equation}\label{integral}
+ \int_0^T G(t)\dd t\le
+ \frac{\mathcal P(T)-\mathcal P(0)}{\kappa}
+ \le C\,\frac R\kappa\sqrt{\log(e+T)} .
+\end{equation}
+This is the only division by $\kappa$ in the proof. The factor $R$ comes from the size of the primitive $\Phi$. We use its derivative in the next estimate.
+
+\subt{An angular bound uniform in the scale}
+For $d>0$ the part of $Y$ on $r<d$ is bounded by $MLd^2/4$, since $\mu(B_d(z))\le\pi Ld^2$. On $r\ge d$ we have
+\[
+ \frac{1+\xi^2/(4R^2)}{r^2}\le d^{-2}+\frac1{4R^2}.
+\]
+Using \eqref{profile} and $\iint\eta^2\Phi'(\xi)\dmm=2G$, we obtain
+\[
+ Y\le\frac{ML}{4}d^2+\frac{G}{\pi^2d^2}+\frac{G}{4\pi^2 R^2}.
+\]
+Taking the infimum over $d>0$ gives $Y\le\sqrt{MLG}/\pi+G/(4\pi^2R^2)$, including the case $G=0$ by sending $d$ to zero. Multiply by $Y$ and use
+\[
+ \frac{Y\sqrt{MLG}}{\pi}\le\frac{Y^2}{2}+\frac{ML}{2\pi^2}G,\qquad 0\le Y\le K.
+\]
+It follows that
+\begin{equation}\label{YG}
+ Y(t)^2\le\left(\frac{ML}{\pi^2}+\frac{K}{2\pi^2R^2}\right)G(t)\le C G(t).
+\end{equation}
+In particular, increasing the localization scale to compensate for a small amplitude gap has no further cost in \eqref{YG}.
+
+\subsection{Logarithmic dependence on the amplitude gap}\label{sec:split}
+
+On every interval $[T,2T]$ with $T\ge1$, Cauchy--Schwarz and \eqref{integral}--\eqref{YG} imply
+\begin{align*}
+ \int_T^{2T}\frac{Y(t)}{1+t}\dd t
+ &\le\left(\int_T^{2T}\frac{\dd t}{(1+t)^2}\right)^{1/2}
+       \left(\int_T^{2T}Y(t)^2\dd t\right)^{1/2}\\
+ &\le C\sqrt{\frac{\cost}{T}}\,[\log(e+2T)]^{1/4}.
+ \tag{17a}\label{dyadic}
+\end{align*}
+A sum starting at $T=1$ is finite but gives a cost of order $\sqrt{\cost}$. We can improve the dependence by postponing the use of \eqref{dyadic} until $T=\cost$.
+
+\subt{Splitting the time integral}
+Use $Y\le K$ on $[0,\cost]$. On the remaining intervals take $T=2^j\cost$, $j\ge0$. Since $\log(e+2^{j+1}\cost)\le\log(e+\cost)+(j+1)\log2$,
+\begin{align*}
+ \cI
+ &\le K\log(1+\cost)+C\sum_{j\ge0}2^{-j/2}[\log(e+2^{j+1}\cost)]^{1/4}\\
+ &\le K\log(1+\cost)+C[\log(e+\cost)]^{1/4}.
+ \tag{17b}\label{split-time}
+\end{align*}
+This proves \eqref{weighted}, since $\sum_{j\ge0}2^{-j/2}(1+j)^{1/4}<\infty$. The proof only uses the positive coefficient $\kappa$ in \eqref{interaction}.
+
+\subt{Choosing the spatial scale}
+From now on take $R=R_0(M,L)$ from Section 5.1, once for the entire evolution. Indeed
+\[
+ \delta^{-1}=\max\{2,4(1-\cs)L/\gamma\}\le C/\gamma,\qquad
+ R_0=\max\left\{1,\sqrt{\frac{M}{2\pi\delta\gamma}}\right\}\le C_M/\gamma.
+\]
+Consequently $\cost=2R_0/\gamma\le C_M\gamma^{-2}$ throughout $0<\gamma<1$. In particular,
+\begin{equation*}
+ \boxed{\qquad \cI\le C\loss,\qquad \loss=1+\log(1/\gamma).\qquad}
+ \tag{17c}\label{gap-cost}
+\end{equation*}
+For fixed $M$ and sufficiently small $\gamma$, $R_0=\sqrt{2M(1-\cs)L/\pi}/\gamma$. The logarithm in \eqref{gap-cost} comes from the time split, even though the scale itself grows like $\gamma^{-1}$.
+
+\subt{Moment identities for Section 8}
+Let $B=\int xy\dm$ and $J=\int x u^x\dm$. Symmetrization gives
+\[
+ J=-\fracp\iint\frac{\xi\eta}{r^2}\dmm=-\int yu^y\dm,\qquad
+ \int xu^y\dm=K-Y,\qquad \int yu^x\dm=-Y .
+\]
+Hence
+\begin{equation}\label{ode}
+ A_x'=2B+2J,\qquad B'=D+K-2Y,\qquad D'=-2J,\qquad |J|\le K/2 .
+\end{equation}
+For example, $B'=\int(y+u^x)y\dm+\int xu^y\dm=D-Y+(K-Y)$. The trajectory bounds of Section 6 justify these identities in integrated form on every bounded time interval.
+
+\section{A modulated Hamiltonian at the dispersion scale}\label{sec:energy}
+
+Set $\lambda''=1/\lambda$, $\lambda(0)=1$ and $\lambda'(0)=0$. Put $b=\lambda'/\lambda$ and $q=\lambda^{-2}$. In this section $q$ is a function of time. Writing $\sigma=\lambda'$ gives
+\begin{equation}\label{scale}
+ \lambda=e^{\sigma^2/2},\qquad t=\int_0^\sigma e^{v^2/2}\dd v,\qquad
+ b'=q-b^2,\qquad q'=-2bq.
+\end{equation}
+Indeed, multiplying the equation by $\lambda'$ gives $(\lambda')^2=2\log\lambda$, and $\sigma'=1/\lambda$. By l'H\^opital's rule, $t\sim e^{\sigma^2/2}/\sigma$ as $\sigma\to\infty$. Thus $\sigma^2\sim2\log t$ and $\lambda\sim t\sqrt{2\log t}$.
+
+\subsection{Bounds for the time-dependent coefficients}\label{sec:coeff}
+We have $0\le b,q\le1$. Since $\sigma^2-v^2\ge\sigma(\sigma-v)$ on $0\le v\le\sigma$,
+\[
+ tb=\sigma\int_0^\sigma e^{-(\sigma^2-v^2)/2}\dd v
+ \le \sigma\int_0^\sigma e^{-\sigma(\sigma-v)/2}\dd v\le2 .
+\]
+It follows that $b\le3/(1+t)$. Changing variables from $t$ to $\sigma$ also gives
+\[
+ \int_0^\infty(b^2+q)\dd t
+ =\int_0^\infty(1+\sigma^2)e^{-\sigma^2/2}\dd\sigma=\sqrt{2\pi}.
+\]
+
+\subt{Cancellation of the mixed moment}
+With $w=y-bx$ and $W=\int w^2\dm=D-2bB+b^2A_x$, set
+\begin{align}
+ \cE &=\tfrac12(W+qA_x)+\fracp\iint\log(\lambda/r)\dmm \label{energy}\\
+     &=\cH-bB+\tfrac12(b^2+q)A_x+K\log\lambda.\notag
+\end{align}
+The correction $qA_x/2$ uses $q=b'+b^2$ so that the coefficient of $B$ after differentiation is $-b'+b^2+q=2b^2$. The second condition $q'+2bq=0$ gives $(b^2+q)'=-2b^3$. These choices recover the full square $W$. From \eqref{ode} and \eqref{Hamilton},
+\begin{align}
+ \cE'&=-b'B-b(D+K-2Y)-b^3A_x+(b^2+q)(B+J)+Kb \notag\\
+     &=-bD+2b^2B-b^3A_x+2bY+(b^2+q)J\notag\\
+     &=-bW+2bY+(b^2+q)J.\label{dE}
+\end{align}
+
+\subt{The integrated energy inequality}
+Using $|J|\le K/2$ and \eqref{gap-cost}, we obtain for every $t\ge0$
+\begin{equation*}
+ \cE(t)+\int_0^t bW\dd s
+ \le\cE(0)+6\cI+\frac K2\sqrt{2\pi}\le C\loss .
+ \tag{21a}\label{energy-upper}
+\end{equation*}
+Here $\cE(0)=\cH+A_x(0)/2$ is bounded in terms of $M,S_0$. The integral of $2bY$ is already bounded by Section 7. Its size does not affect the coefficient of $bW$.
+
+\subsection{Absorption and bounds at every time}\label{sec:absorb}
+
+Let $\Lp s=\max\{0,\log s\}$, $Z=W+qA_x$, and write
+\[
+ P_+=\fracp\iint\Lp(\lambda/r)\dmm,\qquad
+ P_-=\fracp\iint\Lp(r/\lambda)\dmm .
+\]
+Both integrals are finite at each time by the bounds of Section 6. We have $\cE=Z/2+P_+-P_-$. To control the nonnegative terms on the right, we must first estimate $P_-$.
+
+\subt{An explicit choice of the absorption parameter}
+By $\Lp s\le C_\eps+\eps s^2$ and the identity for $\iint r^2\dmm$ in Section 6,
+\[
+ P_-\le KC_\eps+\frac{\eps q}{4\pi}\iint r^2\dmm
+ \le KC_\eps+\frac{\eps M}{2\pi}q(A_x+D).
+\]
+Although $D$ may grow, $D\le2W+2b^2A_x$ gives
+\[
+ q(A_x+D)\le2qW+(1+2b^2)qA_x\le3Z .
+\]
+Take $\eps=\pi/(6M)$, independently of $\gamma,\kappa$ and $R$. Then
+\begin{equation*}
+ P_-\le KC_\eps+\tfrac14 Z,\qquad
+ \cE\ge\tfrac14 Z+P_+-KC_\eps.
+ \tag{21b}\label{absorb}
+\end{equation*}
+Combining \eqref{energy-upper} and \eqref{absorb} bounds $Z(t)$, $P_+(t)$ and $\int_0^t bW\dd s$ uniformly in time. Substituting the bound on $Z$ back into \eqref{absorb} and using $bW\ge0$ gives
+\begin{equation}\label{both}
+ \boxed{\quad
+ \sup_{t\ge0}\big(W+qA_x+P_++P_-\big)+\int_0^\infty bW\dd t
+ \le C\loss.\quad}
+\end{equation}
+
+\subt{Why the estimate holds at every time}
+The second line of \eqref{energy} expresses $\cE$ through the conserved Hamiltonian and locally absolutely continuous moments. Thus the almost-everywhere identity \eqref{dE} gives \eqref{energy-upper} at every endpoint, and \eqref{absorb} is a pointwise inequality. One can also check continuity of $P_+$ directly. Replace $r$ by $\max(r,d)$ for $0<d<1$. The truncated integral is continuous along the flow, and the error is bounded uniformly in time by
+\[
+ \frac{ML}{4\pi}\int_{|s|<d}\log\frac d{|s|}\dd s=\frac{MLd^2}{8}.
+\]
+For $P_-$ the trajectory bound on each compact time interval provides an integrable majorant.
+
+\subt{The second-moment expansion}
+By \eqref{Hamilton}, $D=2\cH+2K\log\lambda-2P_++2P_-$. From \eqref{scale},
+\[
+ \log\lambda=\log t+\tfrac12\log\log t+\tfrac12\log2+o(1).
+\]
+The difference $\log\lambda-\log t-\tfrac12\log\log t$ is therefore bounded on $[2,\infty)$ by an absolute constant. Since $2K=M^2/(2\pi)$, \eqref{both} proves \eqref{moment} on this whole interval.
+
+\section{Uniform damping and sharpness near the threshold}\label{sec:decay}
+
+We finish the proof of Theorem~\ref{thm:damping} by ruling out concentration at any sufficiently late time. Set $\rho=\sqrt\lambda$. For $c=4,5$ and $\lambda\ge5^4$, $\log(\lambda/(c\rho))\ge\tfrac14\log\lambda$. On the set $r\le c\rho$, the integrand in $4\pi P_+$ is at least $\log(\lambda/(c\rho))$. Hence \eqref{both} gives
+\begin{equation}\label{pairs}
+ \iint_{r\le c\rho}\dmm
+ \le\frac{4\pi P_+}{\log(\lambda/(c\rho))}
+ \le\frac{16\pi P_+}{\log\lambda}
+ \le C\frac{\loss}{\log\lambda}.
+\end{equation}
+Every pair in a ball of radius $2\rho$ is counted when $c=4$. Thus the square of its mass is bounded by the right-hand side, uniformly in the center. The intersection of $|x-a|\le1$ with $|y|\le\rho$ lies in the ball of radius $2\rho$ centered at $(a,0)$. It follows that
+\[
+ \sup_a\int_{|x-a|\le1}\dm
+ \le C\left(\frac{\loss}{\log\lambda}\right)^{1/2}+\frac D\lambda .
+\]
+Use \eqref{Hamilton} and $\lambda\sim t\sqrt{2\log t}$ to obtain \eqref{strip} for large $t$. On the remaining bounded interval use the mass $M$. The transition time is independent of the initial data, and \eqref{pairs} excludes a return of fixed positive mass along any sequence tending to infinity.
+
+\subsection{Quantitative velocity decay}\label{sec:velocity}
+For $g\ge0$, $\|g\|_\infty\le L$ and $\|g\|_1=m$, the scalar kernel satisfies
+\begin{equation}\label{conv}
+ \big\||\cdot|^{-1}*g\big\|_p\le C_p L^{1/2-1/p}m^{1/2+1/p},
+ \qquad 2<p\le\infty .
+\end{equation}
+For $m>0$ split at $a=(m/L)^{1/2}$. The kernel inside this radius has $L^1$ norm $2\pi a$. Outside, its $L^p$ norm equals $(2\pi/(p-2))^{1/p}a^{2/p-1}$ for finite $p>2$, and $a^{-1}$ for $p=\infty$. Young's inequality gives the bound $2\pi a\|g\|_p+C_p a^{2/p-1}m$. Now use $\|g\|_p\le L^{1-1/p}m^{1/p}$. The case $m=0$ is immediate.
+
+In \eqref{pde} the contribution from $r>\rho$ has $L^p$ norm at most $C_p M\rho^{2/p-1}$. Tile the plane by half-open squares $Q$ of side $\rho$. For $z\in Q$ the contribution $u_{\rm near}$ from $r\le\rho$ uses only $\omega\1_{3Q}$ up to null sets, where $3Q$ is the concentric triple. Set $m_Q=\mu(3Q)$. Each point belongs to at most nine such triples, and $\operatorname{diam}(3Q)=3\sqrt2\rho<5\rho$. Thus
+\[
+ \sum_Qm_Q^2\le 9\iint_{r\le5\rho}\dmm\le C\frac{\loss}{\log\lambda}.
+\]
+For finite $p>2$, apply \eqref{conv} on each square, then use $1+p/2>2$ to get
+\[
+ \|u_{\rm near}\|_p^p\le C_p\sum_Q m_Q^{1+p/2}
+ \le C_p\left(\sum_Qm_Q^2\right)^{1/2+p/4}.
+\]
+Taking the $p$-th root gives the exponent $1/4+1/(2p)$. At $p=\infty$ use $\sup_Q\sqrt{m_Q}\le(\sum_Qm_Q^2)^{1/4}$. The far field decays faster for each fixed $p>2$. On bounded time intervals \eqref{conv} applies to the entire density. This proves \eqref{rate} and completes the proof of Theorem~\ref{thm:damping}.\qed
+
+\subsection{A family of exact elliptic patches}\label{sec:family}
+
+We turn to Theorem~\ref{thm:sharpness}. Throughout Sections~\ref{sec:family}--\ref{sec:delay} let
+\[
+ m=1+\sqrt2=\sigstar^{-1},\qquad \Ls=m^2,\qquad
+ L=(1-\gamma)\Ls,\qquad 0<\gamma<1/2,\qquad \Hgap=\log(1/\gamma).
+\]
+All constants in the estimates for these patches are independent of $\gamma$.
+
+\subt{The family at fixed mass}
+Choose $b_*>0$ by $\pi\Ls\sigstar b_*^2=M$. With the notation of Section 5.2 take
+\begin{equation}
+ \omega_*=\Ls\1_{E_{b_*}},\qquad
+ \omega_{\gamma,0}=L\1_{E_{b_*/\sqrt{1-\gamma}}}.
+ \label{family}
+\end{equation}
+The limiting patch is stationary. Both patches have mass $M$. The larger ellipse contains the smaller one. The decrease in density on the smaller ellipse and the mass of the added region each contribute $\gamma M$ to the $L^1$ distance, so $\|\omega_{\gamma,0}-\omega_*\|_1=2\gamma M$. Convergence on each fixed time interval alone gives no quantitative lower bound on the duration of concentration. We use the exact elliptic evolution of Kida \cite{Kida}, derived here from \eqref{ellipse} with our sign convention.
+
+\subt{A matrix description without an angle coordinate}
+For a positive definite symmetric matrix $Q$ of determinant one, set
+\[
+ \ee(Q)=\{z:z^\top Q^{-1}z<M/(\pi L)\},\quad
+ Q=\begin{pmatrix}a&s\\s&d\end{pmatrix},\quad N=\operatorname{tr}Q+2.
+\]
+The initial shape is $Q_0=\operatorname{diag}(m^{-1},m)$. For the patch $L\1_{\ee(Q)}$ use $z=R_LQ^{1/2}w$, where $R_L^2=M/(\pi L)$ and $|w|<1$. Since $\det Q=1$ and $\int_{|w|<1}ww^\top\dd w=(\pi/4)I$, we have
+\begin{equation}
+ \int zz^\top\dm=\frac K L Q,\qquad
+ \int |z|^2\omega_{\gamma,0}(z)\dd z=\frac{2\sqrt2 K}{L}.
+ \label{matrix-moment}
+\end{equation}
+Thus every fixed $S_0>2\sqrt2 K/\Ls$ admits this family for all sufficiently small $\gamma$.
+
+Let $S=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$ and $\calJ=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$. The induced velocity in $\ee(Q)$ is $U(Q)z$, where
+\begin{equation}
+ U(Q)=\frac{L}{N}(Q+I)\calJ,\qquad
+ \dot Q=SQ+QS^\top+\frac{L}{N}(\calJ Q-Q\calJ).
+ \label{matrix-ode}
+\end{equation}
+Indeed, in principal axes $Q=\operatorname{diag}(r,1/r)$ and the ratio of the semiaxes is $r$. The two off-diagonal entries of $U$ are $-Lr/(1+r)$ and $L/(1+r)$ by \eqref{ellipse}. An orientation-preserving rotation commutes with $\calJ$, which gives the general formula for $U$.
+
+\subt{The flow matrix and preservation of area}
+First extend the algebraic expression for $U$ in \eqref{matrix-ode} to all positive definite symmetric matrices. On the open set of invertible matrices solve the smooth system
+\[
+ \dot F=\big(S+U(FQ_0F^\top)\big)F,\qquad F(0)=I,\qquad Q=FQ_0F^\top .
+\]
+Since $Q+I$ is symmetric and $\calJ$ is skew-symmetric, $\operatorname{tr}(S+U)=0$. Jacobi's formula gives $\det F=1$ and hence $\det Q=1$. Also
+\[
+ \|S+U(Q)\|_{\mathrm{op}}
+ \le 1+L\frac{1+\lambda_{\max}(Q)}{2+\operatorname{tr}Q}\le1+L .
+\]
+Thus $F$ stays bounded and, by the determinant constraint, uniformly invertible on each finite time interval. The solution is global. Differentiating $Q=FQ_0F^\top$ and using
+\[
+ UQ+QU^\top=\frac L N\big((Q+I)\calJ Q-Q\calJ(Q+I)\big)
+ =\frac L N(\calJ Q-Q\calJ)
+\]
+gives the second equation of \eqref{matrix-ode}.
+
+\subt{Verification of the transport equation}
+Define $\omega_\gamma(t)=L\1_{\ee(Q(t))}$ and define $u_\gamma$ on the whole plane by \eqref{pde}. The identity
+$(F\xi)^\top Q^{-1}(F\xi)=\xi^\top Q_0^{-1}\xi$
+shows that $F(t)$ maps $\ee(Q_0)$ onto $\ee(Q(t))$. For every interior label $\xi$,
+$\dot F\xi=SF\xi+u_\gamma(t,F\xi)$. In particular, for $\varphi\in C_c^\infty([0,\infty)\times\R^2)$ and $\dd\mu_t=\omega_\gamma(t,z)\dd z$,
+\begin{align*}
+ \frac{\dd}{\dd t}\int\varphi(t,z)\dd\mu_t(z)
+ &= L\int_{\ee(Q_0)}
+ \big[\partial_t\varphi(t,F\xi)+\dot F\xi\cdot\nabla\varphi(t,F\xi)\big]\dd\xi\\
+ &=\int\big[\partial_t\varphi+(Sz+u_\gamma)\cdot\nabla\varphi\big]\dd\mu_t .
+\end{align*}
+This verifies the weak equation without extending the linear interior velocity outside the patch. The density is continuous in $L^1$ by continuity of $F$ and the zero area of the boundary. Applying \eqref{conv} at $p=\infty$ to the absolute difference of two such densities gives continuity of the velocity in time. The spatial modulus in Appendix~\ref{sec:transport} implies that the characteristic flow coincides with $F$ on the interior labels. Thus the candidate is the transported solution.
+
+\subsection{The time spent near the critical ellipse}\label{sec:dynamics}
+
+Writing out \eqref{matrix-ode} gives $\dot a=2s(1-L/N)$ and
+\begin{equation}
+ \dot N=2s,\qquad \dot d=\frac{2Ls}{N},\qquad
+ \dot s=d+\frac L N(a-d).
+ \label{shape-scalar}
+\end{equation}
+Initially $N=2m$, $d=m$ and $s=0$. In particular $\dot s(0)=m-L/m=m\gamma>0$ and $\ddot d(0)=L\gamma$. Write $v=d-m$. Integrating $\dot d=L\dot N/N$ directly, without dividing by $s$, and using $s^2=dN-(d+1)^2$ from $\det Q=1$, we find
+\begin{equation}
+ N=2m e^{v/L},\qquad
+ s^2=\Fgap(v):=2m(m+v)e^{v/L}-(m+1+v)^2 .
+ \label{first-integral}
+\end{equation}
+
+\subt{The triple zero at the critical amplitude}
+Let $F_0$ denote the right-hand side of \eqref{first-integral} at $L=\Ls$. Since $m^2=2m+1$,
+\[
+ F_0(0)=F_0'(0)=F_0''(0)=0,\qquad
+ F_0'''(v)=2m e^{v/\Ls}
+ \left(\frac3{\Ls^2}+\frac{m+v}{\Ls^3}\right)>0\quad(v\ge0).
+\]
+In particular $F_0(v)>0$ for $v>0$. Moreover
+\[
+ \Fgap(v)-F_0(v)=2m(m+v)e^{v/\Ls}
+ \left(\exp\!\left[\frac{\gamma v}{(1-\gamma)\Ls}\right]-1\right).
+\]
+This difference is positive for $v>0$ and comparable to $\gamma v$ on $[0,1]$. Taylor's theorem therefore gives absolute constants $0<c<C$ such that
+\begin{equation}
+ c(\gamma v+v^3)\le\Fgap(v)\le C(\gamma v+v^3),\qquad 0\le v\le1.
+ \label{cubic}
+\end{equation}
+Since $\dot s(0)>0$, we have $s>0$ and $v$ increasing initially. A first return to $s=0$ is impossible by \eqref{first-integral}. A finite positive limit of $v$ would force $\dot v$ to stay bounded away from zero. Hence $v$ increases to infinity and $s=\sqrt{\Fgap(v)}$ for $t>0$.
+
+\subt{The inverse time map}
+Let $t_\gamma(v)$ denote the time at which $d-m$ first reaches $v$, and put $\Tgap=t_\gamma(1)$. On the positive branch fixed by the smooth matrix system,
+\[
+ \dot v=\frac Lm e^{-v/L}\sqrt{\Fgap(v)},\qquad
+ v(t)=\tfrac12L\gamma t^2+o(t^2)\quad(t\downarrow0)
+\]
+for each fixed $\gamma>0$. We separate variables first on $[v_0,v]$ with $v_0>0$. Since $\Fgap'(0)=2\gamma/(1-\gamma)>0$, the inverse derivative is $O_\gamma(v^{-1/2})$ at zero. Letting $v_0\downarrow0$ gives
+\begin{equation}\label{exit-time}
+ t_\gamma(v)=\frac mL\int_0^v\frac{e^{w/L}}{\sqrt{\Fgap(w)}}\dd w,\qquad
+ \Tgap\asymp\int_0^1\frac{\dd w}{\sqrt{\gamma w+w^3}}
+ \asymp\gamma^{-1/4}.
+\end{equation}
+The branch selection matters here. The scalar equation alone allows a waiting time at zero, whereas $\dot s(0)>0$ excludes such a delay.
+
+\subt{Two time intervals}
+For $0<V\le1$ the substitution $w=\sqrt\gamma\,z$ gives
+\[
+ t_\gamma(V)\asymp \gamma^{-1/4}
+ \int_0^{V/\sqrt\gamma}\frac{\dd z}{\sqrt{z+z^3}} .
+\]
+The integral is bounded above and below by positive constants both for $V=1$ and for $V=\sqrt\gamma$. For $0\le t\le\Tgap$ we have $N\le2m e^{2/\Ls}$. Hence the support stays in a ball of radius $C_M$. On the shorter interval $0\le t\le t_\gamma(\sqrt\gamma)$, \eqref{first-integral}--\eqref{cubic} also give
+\[
+ |s|\le C\gamma^{3/4},\qquad
+ a=(1+s^2)/d=m^{-1}+O(\sqrt\gamma),\qquad Q=Q_0+O(\sqrt\gamma).
+\]
+In particular this last estimate holds up to $c_0\gamma^{-1/4}$ for a sufficiently small absolute $c_0>0$. At the exit time $\Tgap$ we have $d-m=1$.
+
+\subsection{Exit time and weighted angular integral}\label{sec:angularasymp}
+Define
+\[
+ c_3=\frac{F_0'''(0)}6=\frac1{m^3}+\frac1{3m^4},\qquad
+ \tau_*=\frac1m\int_0^\infty\frac{\dd z}{\sqrt{2z+c_3z^3}},
+ \qquad Y_*=\frac K{\sqrt2}.
+\]
+The integral defining $\tau_*$ converges at both endpoints. The change of variables $z=\sqrt{2/c_3}\,r$ and the Euler beta integral give
+$\tau_*=\mathrm B(1/4,1/4)/(2m(2c_3)^{1/4})$.
+
+\begin{proposition}[Quantitative asymptotics for the elliptic family]\label{prop:delay}
+As $\gamma\downarrow0$, the solution with initial data \eqref{family} satisfies
+\begin{equation}\label{I-asymp}
+ \cI_\gamma=\int_0^\infty\frac{Y_\gamma(t)}{1+t}\dd t
+ =\frac{K}{4\sqrt2}\Hgap+\frac{K}{\sqrt2}\log\tau_*+O_M(\gamma^{1/4}).
+\end{equation}
+For each fixed $V\in(0,1]$ the corresponding passage time satisfies
+\begin{equation}\label{time-limit}
+ t_\gamma(V)=\tau_*\gamma^{-1/4}+O_V(1),\qquad
+ \Tgap=\tau_*\gamma^{-1/4}+O(1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We first prove \eqref{time-limit}. Set $g_\gamma(v)=2\gamma v+c_3v^3$. Taylor's theorem gives $F_0(v)=c_3v^3+O(v^4)$ for $0\le v\le1$. In the exponential difference preceding \eqref{cubic} the excess exponent is $\gamma v/\Ls+O(\gamma^2v)$, and the prefactor is $2m^2+O(v)$. Since $m^2=\Ls$,
+\[
+ |\Fgap(v)-g_\gamma(v)|
+ \le C(\gamma^2v+\gamma v^2+v^4)
+ \le C(\gamma+v)g_\gamma(v).
+\]
+By \eqref{cubic}, $\Fgap\asymp g_\gamma$ on this interval. Also $(m/L)e^{v/L}=m^{-1}+O(\gamma+v)$. Factoring the difference of the two square roots in \eqref{exit-time} gives
+\[
+ \left|t_\gamma'(v)-\frac1{m\sqrt{g_\gamma(v)}}\right|
+ \le C\frac{\gamma+v}{\sqrt{\gamma v+v^3}},\qquad 0<v\le1 .
+\]
+The integral of the term with numerator $\gamma$ is $O(\gamma^{3/4})$ by the rescaling in Section~\ref{sec:dynamics}. The other term is bounded by $Cv^{-1/2}$. This proves the uniform comparison
+\[
+ t_\gamma(V)=\frac{\gamma^{-1/4}}m
+ \int_0^{V/\sqrt\gamma}\frac{\dd z}{\sqrt{2z+c_3z^3}}+O(1)
+ \qquad(0<V\le1).
+\]
+For fixed $V$ the cost of extending the upper limit to infinity is at most $CV^{-1/2}$, which gives \eqref{time-limit}. For $V=\sqrt\gamma$ the upper limit must instead be kept at one.
+
+\subt{The angular integral up to the exit}
+From \eqref{matrix-ode}, $u^x=L(sx-(a+1)y)/N$ in the ellipse. Using \eqref{matrix-moment} and $Y=-\int yu^x\dm$ from Section~\ref{sec:split}, we obtain
+\begin{equation}\label{Y-ellipse}
+ Y_\gamma=K\frac{(a+1)d-s^2}{N}
+ =K\frac{m+1+v}{2m e^{v/L}},\qquad D_\gamma=\frac K L(m+v).
+\end{equation}
+At $v=0$ we have $Y_\gamma=K(m+1)/(2m)=Y_*$. Differentiating the right side with respect to $v$ gives $|Y_\gamma-Y_*|\le C_M v$ on $[0,1]$, uniformly in $\gamma$. Since $v t_\gamma'(v)\le C v^{-1/2}$ there, we have
+\begin{align*}
+ \int_0^{\Tgap}\frac{|Y_\gamma(t)-Y_*|}{1+t}\dd t
+ &\le C_M\int_0^1\frac{v^{-1/2}}{1+t_\gamma(v)}\dd v\\
+ &\le C_M\left(\int_0^{\sqrt\gamma}v^{-1/2}\dd v
+ +\frac1{1+t_\gamma(\sqrt\gamma)}\int_{\sqrt\gamma}^1 v^{-1/2}\dd v\right)
+ \le C_M\gamma^{1/4}.
+\end{align*}
+Here we used $t_\gamma(\sqrt\gamma)\gtrsim\gamma^{-1/4}$, which follows directly from \eqref{exit-time}.
+
+\subt{The tail}
+The exponentials in \eqref{exit-time} and \eqref{Y-ellipse} cancel, giving
+\[
+ \int_{\Tgap}^\infty Y_\gamma(t)\dd t
+ =\frac K{2L}\int_1^\infty\frac{m+1+v}{\sqrt{\Fgap(v)}}\dd v
+ \le C_M\int_1^\infty\frac{m+1+v}{\sqrt{F_0(v)}}\dd v<\infty .
+\]
+This bound is uniform because $F_0>0$ on $[1,\infty)$ and $F_0(v)\sim 2mv e^{v/\Ls}$ at infinity. The weighted tail is at most $C_M/(1+\Tgap)=O_M(\gamma^{1/4})$. Consequently
+\[
+ \cI_\gamma=Y_*\log(1+\Tgap)+O_M(\gamma^{1/4}),\qquad
+ \log(1+\Tgap)=\tfrac14\Hgap+\log\tau_*+O(\gamma^{1/4})
+\]
+by \eqref{time-limit}. These identities give \eqref{I-asymp}.
+\end{proof}
+
+\subsection{Exact velocity norms and matching lower bounds}\label{sec:matching}
+
+For the family \eqref{family} put $\beta_p=1/4+1/(2p)$ and let
+\[
+ \mathcal S_\gamma(t)=\sup_{a\in\R}\int_{|x-a|\le1}\dm,\qquad
+ \mathcal R_\gamma(t)=D_\gamma(t)-2K\left(\log t+\tfrac12\log\log t\right)
+ \quad(t\ge2).
+\]
+We claim that as $\gamma\downarrow0$, with $M$ and $p$ fixed,
+\begin{align}
+ \sup_{t\ge2}(\log t)^{1/2}\mathcal S_\gamma(t)&\asymp \Hgap^{1/2},\label{strip-lower}\\
+ \sup_{t\ge2}(\log t)^{\beta_p}\|u_\gamma(t)\|_p
+ &\asymp_{p}\Hgap^{\beta_p},\qquad 2<p\le\infty,\label{velocity-lower}\\
+ \sup_{t\ge2}|\mathcal R_\gamma(t)|&\asymp\Hgap .\label{moment-lower}
+\end{align}
+The upper estimates follow from \eqref{strip}--\eqref{moment}, since $\loss=1+\Hgap$. For the lower bounds we will use the same time $\Tgap$ for all three quantities. By \eqref{time-limit},
+\[
+ \log\Tgap=\tfrac14\Hgap+\log\tau_*+O(\gamma^{1/4}).
+\]
+
+\begin{proposition}[Velocity of an elliptic patch]\label{prop:velocity}
+Let $\omega=L\1_{\ee(Q)}$, where $\det Q=1$ and $N=\operatorname{tr}Q+2$. The induced velocity on the entire plane satisfies
+\begin{equation*}
+ \|u\|_p^p=\frac{Mp}{L(p^2-4)}
+ \left(\frac{LM}{\pi}\right)^{p/2} N^{1-p/2}\quad(2<p<\infty),
+ \qquad
+ \|u\|_\infty=\sqrt{\frac{LM}{\pi N}} .
+ \tag{37a}\label{exact-norm}
+\end{equation*}
+In particular, along the solution \eqref{family},
+\begin{equation*}
+ \frac{\|u_\gamma(t)\|_p}{\|u_\gamma(0)\|_p}
+ =\exp\left[-\left(\frac12-\frac1p\right)\frac{v(t)}L\right],
+ \qquad 2<p\le\infty .
+ \tag{37b}\label{norm-ratio}
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+Rotations preserve the norm and the Biot--Savart law. In principal coordinates write $A,B$ for the semiaxes, $E=E_{A,B}$ and
+\[
+ c=(A+B)/2,\qquad e=(A-B)/2,\qquad \Vnorm=\frac{LAB}{A+B}.
+\]
+In the interior coordinates $(x,y)=(Ar\cos\theta,Br\sin\theta)$, \eqref{ellipse} gives $|u|=\Vnorm r$. The area Jacobian is $ABr$, so
+\[
+ \int_E |u|^p\dd z=\frac{2\pi AB}{p+2}\Vnorm^p.
+\]
+In the exterior coordinates $z=c\zeta+e/\zeta$ with $|\zeta|>1$, \eqref{cauchy-ellipse} gives $|u|=\Vnorm/|\zeta|$. The Jacobian is $|c-e/\zeta^2|^2$. Its cross term has zero angular average. Thus for $p>2$,
+\begin{align*}
+ \int_{\R^2\setminus E}|u|^p\dd z
+ &=2\pi\Vnorm^p\int_1^\infty r^{1-p}(c^2+e^2r^{-4})\dd r\\
+ &=2\pi\Vnorm^p\left(\frac{c^2}{p-2}+\frac{e^2}{p+2}\right).
+\end{align*}
+Since $AB+e^2=c^2$, the sum is $4\pi p c^2\Vnorm^p/(p^2-4)$. The essential supremum is $\Vnorm$, approached from both sides of the boundary. The relations
+\[
+ AB=\frac{M}{\pi L},\qquad (A+B)^2=\frac M{\pi L}N,\qquad
+ \Vnorm^2=\frac{LM}{\pi N}
+\]
+now give \eqref{exact-norm}. Finally $N(t)/N(0)=e^{v(t)/L}$ by \eqref{first-integral}. This proves \eqref{norm-ratio} including the endpoint $p=\infty$.
+\end{proof}
+
+\subt{Lower bounds for strip mass and velocity}
+For $0\le t\le\Tgap$ the support lies in a ball of radius $C_M$. Covering this ball by a fixed number of vertical strips of width two gives $\mathcal S_\gamma(t)\ge c_M>0$. By \eqref{exact-norm}, $\|u_\gamma(0)\|_p$ converges to the strictly positive norm of the stationary velocity $u_*$ induced by $\omega_*$. Since $0\le v(t)\le1$, \eqref{norm-ratio} gives $\|u_\gamma(t)\|_p\ge c_{M,p}>0$ on the same interval. Evaluating at $\Tgap$ proves \eqref{strip-lower} and \eqref{velocity-lower}.
+
+The velocity lower bound also follows directly from the moments. In fact $Y_\gamma\ge c_M$ and $D_\gamma\le C_M$ up to $\Tgap$ by \eqref{Y-ellipse}. Using Cauchy--Schwarz and H\"older's inequality with respect to $\mu$ yields
+\[
+ Y_\gamma\le\sqrt{D_\gamma}\left(\int |u_\gamma|^2\dm\right)^{1/2}
+ \le\sqrt{D_\gamma}\,M^{1/2-1/p}L^{1/p}\|u_\gamma\|_p .
+\]
+At $p=\infty$ we use $\int |u_\gamma|^2\dm\le M\|u_\gamma\|_\infty^2$. This argument uses only the interior field. The exact formula will also control the velocity after the exit.
+
+\subt{The vertical second moment and the modulated Hamiltonian}
+Write $\ell(t)=\log t+\tfrac12\log\log t$ for $t\ge2$. As $\gamma\downarrow0$,
+\[
+ \ell(\Tgap)=\tfrac14\Hgap+\tfrac12\log\Hgap+\log\tau_*-\log2+o(1).
+\]
+Since $D_\gamma(\Tgap)=K(m+1)/L$ is bounded, the error $\mathcal R_\gamma(\Tgap)$ is negative for small $\gamma$ and
+\[
+ |\mathcal R_\gamma(\Tgap)|=\tfrac K2\Hgap+K\log\Hgap+O_M(1).
+\]
+This proves \eqref{moment-lower}. By \eqref{Hamilton} we have
+\[
+ P_{+,\gamma}=K\log\lambda+\cH_\gamma-D_\gamma/2+P_{-,\gamma},
+ \qquad |\cH_\gamma|\le C_M .
+\]
+At $t=\Tgap$ the nonnegativity of $P_{-,\gamma}$ gives a lower bound of order $\Hgap$ for the supremum in \eqref{both}.
+
+The integral in \eqref{both} also has this order on its own. On $[0,\Tgap]$, $A_x$ and $B$ are uniformly bounded, and $D_\gamma=K/m+O_M(\gamma+v)$. Since $b\le1$ and $\int_0^\infty b^2\dd t<\infty$, the terms $-2bB+b^2A_x$ in $W$ contribute $O_M(1)$ after multiplication by $b$ and integration. Moreover,
+\[
+ \gamma\int_0^{\Tgap} b\dd t=\gamma\log\lambda(\Tgap)=o(1),\qquad
+ \int_0^{\Tgap} bv\dd t\le\int_0^1 v t_\gamma'(v)\dd v
+ \le C\int_0^1 v^{-1/2}\dd v.
+\]
+Consequently
+\begin{equation*}
+ \int_0^{\Tgap} bW\dd t
+ =\frac K m\log\lambda(\Tgap)+O_M(1)
+ =\frac K{4m}\Hgap+\frac K{2m}\log\Hgap+O_M(1).
+ \tag{37c}\label{truncated-W}
+\end{equation*}
+Since $bW\ge0$, this gives a lower bound for the full integral. We return to its leading terms below.
+
+\subsection{Dispersion after the exit and uniform asymptotics}\label{sec:delay}
+
+We compare the evolution after $\Tgap$ with the dispersion scale of Section~\ref{sec:energy}. Write $\theta_t=\max(t-\Tgap,0)$. For all $t\ge0$ we have
+\begin{equation}
+ D_\gamma(t)=2K\log\lambda(\theta_t)+O(1),\qquad
+ P_{+,\gamma}(t)=K\log\frac{\lambda(t)}{\lambda(\theta_t)}+O(1).
+ \label{delay}
+\end{equation}
+Both errors are bounded uniformly in $\gamma$ and $t$. Here $\lambda$ solves \eqref{scale}.
+
+\subt{Comparison with the dispersion scale}
+For $v\ge1$ we have $\Fgap(v)\asymp (1+v)e^{v/L}$. Indeed the ratio of the subtracted term $(m+1+v)^2$ in \eqref{first-integral} to $2m(m+v)e^{v/L}$ is at most its value at $L=\Ls$. This last ratio is strictly less than one on $[1,\infty)$ and tends to zero. Therefore
+\[
+ t_\gamma'(v)\asymp\frac{e^{v/(2L)}}{\sqrt{1+v}},\qquad
+ 1+t_\gamma(v)-\Tgap\asymp\frac{e^{v/(2L)}}{\sqrt{1+v}}\quad(v\ge1).
+\]
+To verify the second comparison put $f_L(v)=e^{v/(2L)}/\sqrt{1+v}$. For $v\ge2\Ls$,
+\[
+ \frac1{4\Ls}\le(\log f_L)'=\frac1{2L}-\frac1{2(1+v)}
+ \le\frac1{\Ls}.
+\]
+Thus $f_L'\asymp f_L$ on that half-line. Integrating and using uniform bounds on the compact interval $1\le v\le2\Ls$ gives the claim, including $v=1$.
+
+Taking logarithms shows that $\log(e+\theta_t)\asymp 1+v$ for $v\ge1$. Since $\lambda(s)\asymp(1+s)\sqrt{\log(e+s)}$ for $s\ge0$, it follows that
+\[
+ \lambda(\theta_t)\asymp e^{v/(2L)}\asymp\sqrt{N(t)} .
+\]
+The comparison also holds for $0\le v\le1$, where $\theta_t=0$. Inserting it in \eqref{Y-ellipse} proves the first estimate in \eqref{delay}. The support radius is at most $C_M\sqrt N\le C_M\lambda(\theta_t)\le C_M\lambda(t)$. Hence $P_{-,\gamma}(t)\le C_M$. The identity for $P_{+,\gamma}$ in Section~\ref{sec:matching} now proves the second estimate in \eqref{delay}.
+
+\subt{Maximal errors}
+Put $\mathcal D_\gamma(t)=\log(\lambda(t)/\lambda(\theta_t))$. By \eqref{delay} and the expansion of $\log\lambda$ in Section~\ref{sec:absorb},
+\[
+ P_{+,\gamma}(t)=K\mathcal D_\gamma(t)+O_M(1),\qquad
+ \mathcal R_\gamma(t)=-2K\mathcal D_\gamma(t)+O_M(1),
+\]
+for $t\ge0$ in the first identity and $t\ge2$ in the second. The comparison for $\lambda$ implies $\lambda(x+y)\le C\lambda(x)\lambda(y)$ for $x,y\ge0$, since $1+x+y\le(1+x)(1+y)$ and $\log(e+x+y)\le2\log(e+x)\log(e+y)$. Thus $0\le\mathcal D_\gamma(t)\le\log\lambda(\Tgap)+C$, and $\mathcal D_\gamma(\Tgap)=\log\lambda(\Tgap)$. Using \eqref{time-limit} gives
+\begin{align}
+ \sup_{t\ge0}P_{+,\gamma}(t)&=\tfrac K4\Hgap+\tfrac K2\log\Hgap+O_M(1),\label{maxP}\\
+ \sup_{t\ge2}|\mathcal R_\gamma(t)|&=\tfrac K2\Hgap+K\log\Hgap+O_M(1).\label{maxD}
+\end{align}
+
+\subt{The exit time and the supremum}
+Evaluating at $\Tgap$ determines \eqref{maxD} to within a bounded error. For the family \eqref{family} this error has a nonzero limit. More precisely,
+\begin{equation*}
+ \sup_{t\ge2}|\mathcal R_\gamma(t)|
+ =2K\ell(\Tgap)-K/m+o(1)
+ =|\mathcal R_\gamma(\Tgap)|+K/\Ls+o(1).
+ \tag{40a}\label{exact-moment}
+\end{equation*}
+Indeed $\mathcal R_\gamma$ is bounded above uniformly. For fixed $\eps>0$ and $t\ge(1+\eps)\Tgap$ we have $\theta_t\ge \eps t/(1+\eps)$, so $\mathcal D_\gamma(t)\le C_\eps$. For $2\le t\le(1+\eps)\Tgap$, monotonicity of $\ell$ and $D_\gamma(t)\ge Km/L$ give
+\[
+ -\mathcal R_\gamma(t)\le 2K\ell((1+\eps)\Tgap)-Km/L.
+\]
+For the reverse bound take any fixed $0<V<1$. Then $t_\gamma(V)/\Tgap\to1$ by \eqref{time-limit}, and $D_\gamma(t_\gamma(V))\to K(m+V)/\Ls$. Subtract $2K\ell(\Tgap)$ in the two bounds and let $\gamma\downarrow0$. The upper limit is at most $2K\log(1+\eps)-K/m$, while the lower limit is at least $-K(m+V)/\Ls$. Sending $\eps,V\downarrow0$ proves the first equality in \eqref{exact-moment}. The second follows from $D_\gamma(\Tgap)=K(m+1)/L$.
+
+\subt{The leading velocity coefficient for this family}
+For each fixed $2<p\le\infty$,
+\begin{equation*}
+ \lim_{\gamma\downarrow0}\Hgap^{-\betap}
+ \sup_{t\ge2}(\log t)^{\betap}\|u_\gamma(t)\|_p
+ =4^{-\betap}\|u_*\|_p .
+ \tag{40b}\label{exact-velocity}
+\end{equation*}
+On $[2,2\Tgap]$ use the monotonicity in \eqref{norm-ratio} and $\log(2\Tgap)=\Hgap/4+O(1)$. When $t\ge 2\Tgap$, \eqref{exact-norm} and the estimate on $\sqrt N$ give
+\[
+ \|u_\gamma(t)\|_p\le C_{M,p}\lambda(t/2)^{2/p-1}.
+\]
+This part of the weighted supremum is bounded independently of $\gamma$ since $2/p-1<0$. For the lower bound take $t=t_\gamma(\sqrt\gamma)$. Then $\log t=\Hgap/4+O(1)$ and the ratio in \eqref{norm-ratio} tends to one. This proves \eqref{exact-velocity}.
+
+\subt{The full dissipation integral}
+The part after $\Tgap$ contributes to the leading coefficient of the integral in \eqref{both}. In fact
+\begin{equation*}
+ \int_0^\infty bW\dd t
+ =2Y_*\log\lambda(\Tgap)+O_M(1)
+ =\frac{K}{2\sqrt2}\Hgap+\frac K{\sqrt2}\log\Hgap+O_M(1).
+ \tag{40c}\label{full-W}
+\end{equation*}
+Indeed, $0\le b\le3/(1+t)$. The bounds on $|Y_\gamma-Y_*|$ before the exit and on $Y_\gamma$ after the exit in the proof of Proposition~\ref{prop:delay} yield
+\[
+ \int_0^\infty bY_\gamma\dd t=Y_*\log\lambda(\Tgap)+O_M(\gamma^{1/4}).
+\]
+For $t\ge2\Tgap$, both $P_{\pm,\gamma}$ and $qA_x$ are bounded uniformly in $\gamma$ by \eqref{delay} and the support estimate. For each fixed $\gamma$, \eqref{both} and $\int_0^\infty b\dd t=\infty$ give a sequence $t_j\to\infty$ with $W(t_j)\to0$. Thus $|\cE(t_j)|\le C_M$ for all sufficiently large $j$, with a constant independent of $\gamma$. Integrate \eqref{dE} to $t_j$. The bound on $J$ and the integrability of $b^2+q$ give
+\[
+ \left|\int_0^{t_j}bW\dd t-2\int_0^{t_j}bY_\gamma\dd t\right|\le C_M .
+\]
+Letting $j\to\infty$ proves \eqref{full-W}. In particular the truncated expansion \eqref{truncated-W} and the full expansion have different coefficients.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:sharpness}]
+Fix $M>0$ and $S_0>2\sqrt2 K/\Ls$. By \eqref{matrix-moment}, the data in \eqref{family} are admissible for all sufficiently small $\gamma$. Section~\ref{sec:matching} gives the three bounds at $\Tgap$. Since $\log\Tgap\sim\Hgap/4$ and $\loss=1+\Hgap$, they exclude any replacement of $\loss^\beta$ by $o(\loss^\beta)$ with the same time weight in \eqref{strip}--\eqref{moment}. Equations \eqref{I-asymp}, \eqref{maxP} and \eqref{full-W} give the matching orders in \eqref{gap-cost} and \eqref{both}.
+
+For a prescribed initial second moment $S_0$, translate the initial patch horizontally by
+\[
+ h_\gamma=\sqrt{(S_0-2\sqrt2 K/L)/M}.
+\]
+The centered patch has zero first moment, so this increases the second moment by exactly $Mh_\gamma^2$. Horizontal translation preserves \eqref{pde}, the strip supremum, all velocity norms, $D$, $P_\pm$ and $Y$. For completeness, the centered ellipse has zero first moments at every time, so this translation adds $M h_\gamma^2 b(t)^2$ to $W$. Its contribution to $\int_0^\infty b W\dd t$ is $O_{M,S_0}(1)$ since $0\le b\le1$ and $b\in L^2(0,\infty)$. This gives the same lower bounds in the prescribed-moment class.
+\end{proof}
+
+The coefficients in \eqref{I-asymp} and \eqref{maxP}--\eqref{full-W} describe the centered family \eqref{family}. The argument does not identify the best leading coefficients over all admissible initial data.
+
+\clearpage
+\appendix
+\section{Transport with the unbounded background shear}\label{sec:transport}
+
+We give the bounded-vorticity argument in the spirit of Yudovich \cite{Y} for the whole-plane setting of \cite{GL}. A transported solution consists of an area-preserving flow $X$ and $\mu_t=X(t,\cdot)_\#\mu_0$ such that $X(0,z)=z$ and $\dot X(t,z)=(X_2(t,z),0)+u(t,X(t,z))$, where $u$ is fixed by \eqref{pde}. We prove existence and uniqueness in this class without a global $L^2$ assumption on $u$.
+
+\subt{Approximate trajectories}
+Let $k(z)=z^\perp/(2\pi|z|^2)$, $S_t(x,y)=(x+ty,y)$ and $\dm_0=\wt\dd z$. Let $k_\epsilon$ be $k$ times a smooth radial cutoff equal to zero for $|z|\le\epsilon$ and one for $|z|\ge2\epsilon$, taking values in $[0,1]$. This kernel is smooth, bounded, Lipschitz and divergence-free. Solve
+\[
+ \dot X_\epsilon(t,z)=((X_\epsilon)_2(t,z),0)
+  +\int k_\epsilon(X_\epsilon(t,z)-X_\epsilon(t,w))\dm_0(w),\qquad
+ X_\epsilon(0,z)=z.
+\]
+For the displacement $X_\epsilon(t,z)-S_tz$ the integral equation is a contraction on $C_b([0,h]\times\R^2;\R^2)$ when $h(1+2M\|\nabla k_\epsilon\|_\infty)<1$. Indeed the linear term acts only on the displacement, while the integral is bounded by $M\|k_\epsilon\|_\infty$. Iteration gives a global solution. The resulting spatial field is divergence-free and Lipschitz, hence its flow preserves area. The transported density has bounds $M,L$. Splitting the kernel at unit radius bounds the perturbation velocities independently of $\epsilon$, so $\sup_{t\le T,z}|X_\epsilon(t,z)-S_tz|\le C_T$.
+
+\subt{Uniform convergence and uniqueness}
+Put $\Delta(t)=\sup_z|X_\epsilon(t,z)-X_\delta(t,z)|$ and $\alpha(s)=s(1+\log_+(1/s))$ for $s>0$, $\alpha(0)=0$. Replacing both cutoff kernels by $k$ costs at most $CL(\epsilon+\delta)$ in velocity. If a pair has distance $r\le4\Delta$ in the first flow, its distance in the second is at most $6\Delta$. The two singular integrals over these labels cost at most $CL\Delta$ by area preservation. Outside this set the mean value theorem gives a kernel difference at most $C\Delta/r^2$. Integrating from $4\Delta$ to $1$ when $4\Delta<1$, and using the mass for $r\ge1$, yields
+\[
+ \Delta(t)\le C_{M,L}\int_0^t
+ \big(\epsilon+\delta+\alpha(\Delta(s))\big)\dd s .
+\]
+Since $\int_{0^+}\dd s/\alpha(s)=\infty$, Osgood's inequality shows that the displacements $X_\epsilon(t,z)-S_tz$ are uniformly Cauchy on $[0,T]\times\R^2$ for every finite $T$. To see this, majorize $\Delta$ by the right-hand side with the cutoff contribution replaced by $a=C_{M,L}T(\epsilon+\delta)$. Calling this majorant $h$, we have $h(0)=a$ and $h'\le C_{M,L}\alpha(h)$. Thus $\int_a^{h(t)}\dd s/\alpha(s)\le C_{M,L}T$, forcing $\sup_{t\le T}h(t)\to0$ as $a\downarrow0$. The same estimate with zero cutoff error gives uniqueness for transported solutions.
+
+\subt{Passage to the limit}
+The uniform bound relative to $S_t$ keeps preimages of any compact set in a common bounded set on $[0,T]$. Testing with compactly supported continuous functions therefore passes area preservation to the limiting flow $X$. The pushforward $X(t,\cdot)_\#\mu_0$ has mass $M$ and density bounded by $L$. For clarity, put $\Delta_\epsilon(t)=\sup_z|X_\epsilon(t,z)-X(t,z)|$. The same near and far estimates, now applied to $X_\epsilon$ and $X$, give
+\begin{align*}
+ &\sup_z\left|\int\left[k_\epsilon(X_\epsilon(t,z)-X_\epsilon(t,w))-
+                 k(X(t,z)-X(t,w))\right]\dm_0(w)\right|\\
+ &\hspace{40mm}\le C_{M,L}\big(\epsilon+\alpha(\Delta_\epsilon(t))\big).
+\end{align*}
+The right side tends to zero uniformly on every bounded time interval. Passing to the limit in the integral equation identifies the velocity of $X$ with the one in \eqref{pde}. The limiting velocity has the spatial modulus $C_{M,L}\alpha$ by the same near and far estimates, so characteristics are unique both forward and backward. The linear growth bound precludes escape to infinity in finite time. Backward trajectories therefore give the inverse flow, so the density is $\wt\circ X(t,\cdot)^{-1}$. Differentiating smooth, compactly supported tests along trajectories gives the weak equation.
+
+\clearpage
+\section*{Use of artificial intelligence}
+\phantomsection\addcontentsline{toc}{section}{Use of artificial intelligence}
+OpenAI's ChatGPT assisted extensively with the mathematical development of this work. Its contributions included deriving the angular estimate, analyzing the localization error, constructing and checking the near-critical examples, and drafting the proofs and exposition. It also assisted with literature searches and typesetting. Numerical checks with Python and SciPy compared the matrix evolution with the inverse time integral. The proofs are analytical and do not rely on these checks. No proof assistant was used.
+
+\phantomsection\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{6pt}
+\bibitem{BM} J.~Bedrossian and N.~Masmoudi,
+\emph{Inviscid damping and the asymptotic stability of planar shear flows in the 2D Euler equations},
+\href{https://doi.org/10.1007/s10240-015-0070-4}{Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{122} (2015), 195--300}.
+
+\bibitem{GL} D.~Guo and X.~Luo,
+\emph{Inviscid damping without derivatives near Couette flow},
+\href{https://arxiv.org/abs/2608.24840v2}{arXiv:2608.24840v2} (2026).
+
+\bibitem{Kida} S.~Kida,
+\emph{Motion of an elliptic vortex in a uniform shear flow},
+\href{https://doi.org/10.1143/JPSJ.50.3517}{J. Phys. Soc. Japan \textbf{50} (1981), no.~10, 3517--3520}.
+
+\bibitem{Liu} D.~Z.~Liu,
+\emph{A semicircle law for vorticity dispersion near planar Couette flow},
+Zenodo preprint, version~1, \href{https://doi.org/10.5281/zenodo.23658065}{doi:10.5281/zenodo.23658065}.
+
+\bibitem{MS} D.~W.~Moore and P.~G.~Saffman,
+\emph{Structure of a line vortex in an imposed strain},
+in \emph{Aircraft Wake Turbulence and Its Detection},
+\href{https://doi.org/10.1007/978-1-4684-8346-8_20}{Plenum Press, New York, 1971, pp.~339--354}.
+
+\bibitem{O} G.~I.~Ogilvie,
+\emph{Dynamics of Astrophysical Discs},
+\href{https://www.damtp.cam.ac.uk/user/gio10/dad10.pdf}{Lecture~10, Vortices in discs, Section~10.4},
+University of Cambridge, 2020.
+
+\bibitem{Y} V.~I.~Yudovich,
+\emph{Non-stationary flow of an ideal incompressible liquid},
+\href{https://doi.org/10.1016/0041-5553(63)90247-7}{USSR Comput. Math. Math. Phys. \textbf{3} (1963), no.~6, 1407--1456}.
+\end{thebibliography}
+\end{document}
